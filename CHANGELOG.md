@@ -4,6 +4,10 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- Voice input can use a trusted OpenAI-compatible HTTPS transcription endpoint on phones without a system speech service. Choose it in Settings → Voice → Speech recognition. (#99)
+
 ### Fixed
 
 - ChatGPT sign-in no longer resends a one-time code if the connection drops after the app starts sending it. The app asks you to start a fresh sign-in. (#122)
