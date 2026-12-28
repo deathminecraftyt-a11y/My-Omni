@@ -4,6 +4,10 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- Developers can use `assembleDebug -PcompactDev=true` to build a non-debuggable Dev APK with code and resource shrinking and uncompressed DEX for low-memory phones.
+
 ### Fixed
 
 - ChatGPT sign-in no longer resends a one-time code if the connection drops after the app starts sending it. The app asks you to start a fresh sign-in. (#122)
