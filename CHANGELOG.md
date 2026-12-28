@@ -4,6 +4,10 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- Individual routines can skip confirmation for Gmail messages with the exact saved recipient and body and no subject before reading any outside content.
+
 ### Fixed
 
 - ChatGPT sign-in no longer resends a one-time code if the connection drops after the app starts sending it. The app asks you to start a fresh sign-in. (#122)
