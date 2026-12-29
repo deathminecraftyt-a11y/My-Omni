@@ -61,7 +61,7 @@ data class SessionProgress(
     val latestReply: String? = null,
     val steps: List<PhoneActionStep> = emptyList(),
     val effects: Int = 0,
-    /** Every reply of the session, oldest first (OpenPhoneUse keeps them in the conversation). */
+    /** Every reply of the session, oldest first (My Omni keeps them in the conversation). */
     val replies: List<String> = emptyList(),
 )
 
@@ -192,7 +192,7 @@ class SkydiveAgent(
                         val video =
                             launch {
                                 session.stream()
-                                throw SkydiveFailure("OpenPhoneUse stopped receiving screen frames.")
+                                throw SkydiveFailure("My Omni stopped receiving screen frames.")
                             }
                         try {
                             var result: SessionResult? = null
@@ -224,7 +224,7 @@ class SkydiveAgent(
                 when {
                     !isStopped -> failure(tr("The Skydive connection timed out.", "Skydive 연결 시간이 초과됐어요."))
                     connected -> result(SessionOutcome.COMPLETED, tr("Done after $inputSummary.", "마쳤어요 · 폰 조작 ${effects}번"))
-                    else -> result(SessionOutcome.CANCELLED, tr("Stopped OpenPhoneUse.", "연결하기 전에 중단했어요."))
+                    else -> result(SessionOutcome.CANCELLED, tr("Stopped My Omni.", "연결하기 전에 중단했어요."))
                 }
             } catch (_: SkydiveDisconnected) {
                 disconnected()
@@ -249,7 +249,7 @@ class SkydiveAgent(
     ) = if (uncertain) {
         SessionResult(
             SessionOutcome.UNKNOWN,
-            tr("OpenPhoneUse lost the result of a phone input. Check the screen before retrying.", "마지막 조작의 결과를 확인하지 못했어요. 다시 하기 전에 화면을 확인해 주세요."),
+            tr("My Omni lost the result of a phone input. Check the screen before retrying.", "마지막 조작의 결과를 확인하지 못했어요. 다시 하기 전에 화면을 확인해 주세요."),
             effects,
             steps.toList(),
             latestReply,

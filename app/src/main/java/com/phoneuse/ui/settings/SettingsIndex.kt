@@ -88,6 +88,7 @@ object SettingsIndex {
         // Display
         SettingEntry("display.theme", SettingsDest.DISPLAY, "Theme", "테마", listOf("dark mode", "다크 모드", "light", "라이트")),
         SettingEntry("display.font", SettingsDest.DISPLAY, "Text size", "글자 크기", listOf("font", "폰트", "large", "크게")),
+        SettingEntry("display.background", SettingsDest.DISPLAY, "Photo or video background", "사진·동영상 배경", listOf("background", "배경", "wallpaper", "배경화면", "photo", "사진", "video", "동영상", "customize", "꾸미기")),
         // Privacy and data
         SettingEntry("privacy.retention", SettingsDest.PRIVACY, "Keep chat history", "대화 기록 보관", listOf("history", "기록", "delete old", "자동 삭제")),
         SettingEntry("privacy.export", SettingsDest.EXPORT, "Export chats", "대화 내보내기", listOf("backup", "백업", "json", "markdown", "download", "다운로드")),

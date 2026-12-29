@@ -18,7 +18,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -70,6 +69,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.phoneuse.agent.Personalization
 import com.phoneuse.app.AppGraph
+import com.phoneuse.app.BackgroundChoice
+import com.phoneuse.app.BackgroundKind
 import com.phoneuse.app.ModelProviders
 import com.phoneuse.app.SettingsStore
 import com.phoneuse.app.ThemeMode
@@ -80,6 +81,8 @@ import com.phoneuse.memory.MemoryKind
 import com.phoneuse.notify.AppScreen
 import com.phoneuse.service.PhoneUseAccessibilityService
 import com.phoneuse.skydive.SkydiveRuntime
+import com.phoneuse.ui.background.AppBackground
+import com.phoneuse.ui.background.LocalCustomBackground
 import com.phoneuse.ui.cards.CardStateStore
 import com.phoneuse.ui.cards.CardUiState
 import com.phoneuse.ui.cards.LocalCardStates
@@ -116,7 +119,6 @@ import com.phoneuse.ui.theme.PuIcons
 import com.phoneuse.ui.theme.PuTab
 import com.phoneuse.ui.theme.TabBar
 import com.phoneuse.ui.theme.isDark
-import com.phoneuse.ui.theme.pu
 import com.phoneuse.ui.usage.UsageScreen
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -290,7 +292,6 @@ private fun AppRoot(
     onScreenHandled: () -> Unit,
     onOpenHandled: () -> Unit,
 ) {
-    val c = pu
     val settings = AppGraph.settings
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -437,6 +438,7 @@ private fun AppRoot(
             android.util.Log.w("PhoneUse", "model list unavailable: ${e.javaClass.simpleName}")
         }
     }
+    val background by settings.background.collectAsState(BackgroundChoice())
     val webSearch by settings.webSearch.collectAsState(true)
     val geminiLive by settings.geminiLive.collectAsState(false)
     val memoryOn by settings.memoryEnabled.collectAsState(true)
@@ -461,7 +463,10 @@ private fun AppRoot(
     // Card states belong to the conversation on screen (a new store per conversation, remembered, so a discarded
     // composition changes nothing); every layout below shares it, so a card keeps its state across them.
     val cardStates = remember(current) { CardStateStore { CardUiState() } }
-    CompositionLocalProvider(LocalCardStates provides cardStates) {
+    CompositionLocalProvider(
+        LocalCardStates provides cardStates,
+        LocalCustomBackground provides (background.kind != BackgroundKind.NONE),
+    ) {
     val multiWindow = rememberMultiWindow()
 
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -547,7 +552,9 @@ private fun AppRoot(
     // The chat draws under the status bar itself.
     val sideInsets = WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg)) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // The chosen photo/video (or the plain Quantum colour) behind every screen.
+        AppBackground(background)
         val fold = FoldLayoutPolicy.decide(
             widthDp = maxWidth.value.toInt(),
             multiWindow = multiWindow,
@@ -700,7 +707,7 @@ private fun AppRoot(
                         else -> {
                             @Composable
                             fun chat() {
-                                Box(Modifier.fillMaxSize().background(c.bg).windowInsetsPadding(sideInsets)) {
+                                Box(Modifier.fillMaxSize().windowInsetsPadding(sideInsets)) {
                                     // Board UnfoldedSplit: a small window beside the app being operated shows the progress only.
                                     val layout = if (fold == FoldMode.SPLIT_PROGRESS) ChatPaneLayout.PROGRESS else ChatPaneLayout.NORMAL
                                     chatPane(true, Modifier.fillMaxSize(), layout, current to draftState)

@@ -71,7 +71,7 @@ private fun InkStroke(stroke: InkItem.Stroke) {
         drawn.animateTo(1f, tween((420 + 160 * screens).toInt().coerceAtMost(650), easing = FastOutSlowInEasing))
     }
     val color = Color(stroke.color)
-    val casing = if (color.luminance() < 0.12f) Color.White.copy(alpha = 0.7f) else Color(0xFF0B0C0F).copy(alpha = 0.16f)
+    val casing = if (color.luminance() < 0.12f) Color.White.copy(alpha = 0.7f) else Color(0xFF060A14).copy(alpha = 0.16f)
     Canvas(Modifier.fillMaxSize()) {
         if (stroke.erase) {
             drawPath(path, Color.Black, style = line(stroke.width), blendMode = BlendMode.Clear)
@@ -175,7 +175,7 @@ private fun CalloutChip(callout: InkItem.Callout) {
     LaunchedEffect(Unit) { grow.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 420f)) }
     val shape = RoundedCornerShape(13.dp)
     // A dark speech bubble, the same in every app; red stays red where it means "not this".
-    val fill = if (callout.color == InkColors.RED) Color(InkColors.RED) else Color(0xFF191A1C)
+    val fill = if (callout.color == InkColors.RED) Color(InkColors.RED) else Color(0xFF0B1222)
     Box(
         Modifier
             .graphicsLayer {
@@ -184,7 +184,7 @@ private fun CalloutChip(callout: InkItem.Callout) {
                 scaleY = s
                 alpha = grow.value.coerceIn(0f, 1f)
             }
-            .shadow(6.dp, shape, ambientColor = Color(0x22000000), spotColor = Color(0x22000000))
+            .shadow(6.dp, shape, ambientColor = Color(0x220F2A5C), spotColor = Color(0x220F2A5C))
             .clip(shape)
             .background(fill)
             .padding(horizontal = 13.dp, vertical = 10.dp),

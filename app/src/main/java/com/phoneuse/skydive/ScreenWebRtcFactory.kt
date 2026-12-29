@@ -59,7 +59,7 @@ class ScreenWebRtcFactory(
 
     @Volatile private var useMicrophone = false
 
-    /** OpenPhoneUse: off, the recorder sends silence and the phone's microphone is not opened. Takes effect when recording restarts. */
+    /** My Omni: off, the recorder sends silence and the phone's microphone is not opened. Takes effect when recording restarts. */
     internal fun useMicrophone(on: Boolean) {
         listeningScreenFactory
         useMicrophone = on

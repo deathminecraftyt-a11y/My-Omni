@@ -5,26 +5,27 @@
     <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/media/readme/hero-still-en-dark.webp">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/hero-still-en-light.webp">
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/hero-en-dark.webp">
-    <img src="docs/media/readme/hero-en-light.webp" alt="OpenPhoneUse: say it, and your phone does it. Asked to set up for bed, the phone turns on dark mode and Do Not Disturb, dims the screen and sets a 6:40 alarm by itself." width="100%">
+    <img src="docs/media/readme/hero-en-light.webp" alt="OpenPhoneUse (the upstream project My Omni is based on): say it, and your phone does it. Asked to set up for bed, the phone turns on dark mode and Do Not Disturb, dims the screen and sets a 6:40 alarm by itself." width="100%">
   </picture>
 </p>
 
-<h1 align="center">OpenPhoneUse: an open-source AI phone agent for Android</h1>
+<h1 align="center">My Omni: a personal Android AI phone agent, based on OpenPhoneUse</h1>
 
 <p align="center">
-  <b>OpenPhoneUse is a free, open-source Android app that lets an AI agent use your phone for you.</b><br>
+  <b>My Omni is a personal Android app, based on <a href="https://github.com/joungminsung/OpenPhoneUse">OpenPhoneUse</a>, that lets an AI agent use your phone for you.</b><br>
+  My Omni is a personal adaptation of the open-source OpenPhoneUse project, kept under its MIT license (see <a href="LICENSE">LICENSE</a>). The downloads, website, screenshots, versions and benchmark results below are upstream OpenPhoneUse's, not My Omni releases.<br>
   Say what you want in plain words. It reads the screen, taps, types and moves between your apps until it is done.<br>
   It is an Android AI agent, also called a phone use or mobile use agent. No PC, root or ADB.
 </p>
 
 <p align="center">
-  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-en-dark.webp"><img src="docs/media/readme/download-en-light.webp" alt="Download OpenPhoneUse for Android" height="56"></picture></a>
+  <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download-en-dark.webp"><img src="docs/media/readme/download-en-light.webp" alt="Download OpenPhoneUse (upstream) for Android" height="56"></picture></a>
 </p>
 
 <!-- RELEASE 1.0.0: delete this line and the version paragraph in Install once 1.0.0 is published. -->
-<p align="center"><sub>The button downloads <b>1.0.0 Beta 1</b> (OpenPhoneUse-v1.0.0-beta.1.apk), a pre-release. Prefer the previous stable release? <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">Download 0.0.10</a>.</sub></p>
+<p align="center"><sub>Upstream OpenPhoneUse download (not a My Omni release): the button downloads <b>1.0.0 Beta 1</b> (OpenPhoneUse-v1.0.0-beta.1.apk), a pre-release. Prefer the previous stable upstream release? <a href="https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk">Download 0.0.10</a>.</sub></p>
 
-<p align="center"><sub>Android 11 or newer · Free and MIT-licensed · <a href="#install">How to install</a> · <a href="https://joungminsung.github.io/OpenPhoneUse/">Website</a></sub></p>
+<p align="center"><sub>Android 11 or newer · Free and MIT-licensed · <a href="#install">How to install</a> · <a href="https://joungminsung.github.io/OpenPhoneUse/">OpenPhoneUse website (upstream)</a></sub></p>
 
 ## Say it once. It gets done.
 
@@ -42,18 +43,18 @@ It uses the screen the way you do, so it works in the apps you already have. No 
 
 You can also ask for the fastest way across town by transit, or have every YouTube notification turned off. Speak or type. It remembers what you tell it to.
 
-<sub>The examples are shortened from <a href="docs/BENCHMARK.md">the tasks we test it on</a>.</sub>
+<sub>The examples are shortened from <a href="docs/BENCHMARK.md">the tasks upstream OpenPhoneUse is tested on</a>.</sub>
 
 ## See it in the app
 
 Asked to get the phone ready for bed, it sets the alarm, turns on Do Not Disturb and dark mode, checks that the alarm can still ring, and reports back.
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/app-running-en-light.webp"><img src="docs/media/readme/app-demo-en.webp" alt="Screen recording of OpenPhoneUse: asked to get ready for bed, it sets a 6:40 alarm, turns on Do Not Disturb, switches to dark mode and reports back." width="264"></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/app-running-en-light.webp"><img src="docs/media/readme/app-demo-en.webp" alt="Screen recording of upstream OpenPhoneUse: asked to get ready for bed, it sets a 6:40 alarm, turns on Do Not Disturb, switches to dark mode and reports back." width="264"></picture>
   <img src="docs/media/readme/app-chat-en-light.webp" alt="The finished task in the chat: dark mode and Do Not Disturb are on and the alarm is set for 6:40 AM." width="264">
 </p>
 
-<sub>A real run of 1.0.0 Beta 1 with GPT-6.3 Astra, on an Android emulator. The waiting is cut out; it took 45 seconds. The payment screen in the next section uses a made-up shop, and the other pictures on this page are drawings.</sub>
+<sub>A real upstream OpenPhoneUse run of 1.0.0 Beta 1 with GPT-6.3 Astra, on an Android emulator. The waiting is cut out; it took 45 seconds. The payment screen in the next section uses a made-up shop, and the other pictures on this page are drawings.</sub>
 
 ## You stay in control
 
@@ -109,7 +110,9 @@ If your ChatGPT plan includes OpenAI Skydive, you can float it over any app, tal
 
 It is optional, and nothing connects until you sign in and give it an instruction. It checks for payments and deletions only by the words on screen, so watch it closely. [Read this before you use Skydive](docs/SKYDIVE.md)
 
-## Install
+## Install (upstream OpenPhoneUse)
+
+The APKs, versions and steps in this section are upstream OpenPhoneUse's, not My Omni releases.
 
 <!-- RELEASE 1.0.0 -->
 This page describes **1.0.0**. Its first test version, **1.0.0 Beta 1**, is out as a pre-release: [download OpenPhoneUse-v1.0.0-beta.1.apk](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk) ([checksum](https://github.com/joungminsung/OpenPhoneUse/releases/download/v1.0.0-beta.1/OpenPhoneUse-v1.0.0-beta.1.apk.sha256), [release notes](https://github.com/joungminsung/OpenPhoneUse/releases/tag/v1.0.0-beta.1)). It brings Skydive and the new design. It is a test version, so expect rough edges.
@@ -165,9 +168,9 @@ Everything except the AI model runs on the phone. [Architecture](docs/ARCHITECTU
 
 This compares approaches, not specific products. [The longer comparison](docs/ARCHITECTURE.md#compared-with-other-ways-to-automate-android) also covers Shizuku, root and built-in assistants.
 
-## Benchmark
+## Benchmark (upstream OpenPhoneUse)
 
-In our own test, OpenPhoneUse scored **94.5 out of 100 on 31 phone tasks**, with a median of 42 seconds per task. That was one run on an Android emulator on November 3, 2026, with GPT-6.1 Terra and a build from before 1.0.0, so the current version may differ. The weakest task was Minesweeper, at 23. [Every result and how it was graded](docs/BENCHMARK.md)
+In upstream OpenPhoneUse's own test, OpenPhoneUse scored **94.5 out of 100 on 31 phone tasks**, with a median of 42 seconds per task. That was one run on an Android emulator on November 3, 2026, with GPT-6.1 Terra and a build from before 1.0.0, so the current version may differ. The weakest task was Minesweeper, at 23. [Every result and how it was graded](docs/BENCHMARK.md)
 
 ## FAQ
 
@@ -211,7 +214,7 @@ ChatGPT, Claude, Gemini, Grok and services compatible with OpenAI's API, such as
 It works on the screen in front of you, not hidden in the background. With split screen, you can use another app in the other half while a small window shows its progress.
 
 ### How fast is OpenPhoneUse?
-It depends on the task, the AI model and the phone. Each step waits for the model, so a task that moves through several apps takes longer than changing one setting. Our test results, with the date, build, device and model of each run, are in the [benchmark](docs/BENCHMARK.md).
+It depends on the task, the AI model and the phone. Each step waits for the model, so a task that moves through several apps takes longer than changing one setting. Upstream OpenPhoneUse's test results, with the date, build, device and model of each run, are in the [benchmark](docs/BENCHMARK.md).
 
 ### Is OpenPhoneUse related to OpenPhone?
 No. OpenPhone, the business phone service, and other projects with that name are unrelated to OpenPhoneUse.
@@ -223,10 +226,10 @@ The app's menus are in English and Korean. You can ask in your own language, and
 
 ## For developers
 
-OpenPhoneUse is written in Kotlin with Jetpack Compose. Issues and pull requests are welcome.
+My Omni is based on OpenPhoneUse, which is written in Kotlin with Jetpack Compose. Issues and pull requests for the upstream project are welcome there.
 
 [Architecture](docs/ARCHITECTURE.md) · [Build and contribute](CONTRIBUTING.md) · [Benchmark](docs/BENCHMARK.md) · [Models](docs/MODELS.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Cite](CITATION.cff)
 
 ## License
 
-[MIT](LICENSE). OpenPhoneUse is an independent project, not affiliated with or endorsed by OpenAI, Anthropic, xAI, Google or Samsung. Use it with your own accounts and at your own risk.
+[MIT](LICENSE). My Omni is based on [OpenPhoneUse](https://github.com/joungminsung/OpenPhoneUse) and keeps its original MIT license and copyright. OpenPhoneUse is an independent project, not affiliated with or endorsed by OpenAI, Anthropic, xAI, Google or Samsung. Use it with your own accounts and at your own risk.

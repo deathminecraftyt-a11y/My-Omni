@@ -205,7 +205,6 @@ fun RoutinesScreen(
     Column(
         modifier
             .fillMaxSize()
-            .background(c.bg)
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
     ) {
         if (onBack != null) ScreenBar(tr("Routines", "루틴"), onBack) else TabTitle(tr("Routines", "루틴"))

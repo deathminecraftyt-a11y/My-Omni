@@ -106,8 +106,8 @@ interface SkydiveSession {
     /** Null pauses commands until the target app is visible and has supplied a frame. */
     val visibleSinceMillis: Long? get() = 0L
 
-    /** Text can still be delivered in OpenPhoneUse when the overlay is unavailable. */
-    val overlayProblem: String? get() = "OpenPhoneUse is open".takeIf { visibleSinceMillis == null }
+    /** Text can still be delivered in My Omni when the overlay is unavailable. */
+    val overlayProblem: String? get() = "My Omni is open".takeIf { visibleSinceMillis == null }
 
     /** Service status labels are independent of positioned ink. */
     suspend fun showLabel(text: String?) {}
@@ -142,12 +142,12 @@ interface SkydiveSession {
     )
 
     /**
-     * OpenPhoneUse: waits until [command] can be dispatched, or throws [SkydiveRejected] when it cannot. Whether it is
+     * My Omni: waits until [command] can be dispatched, or throws [SkydiveRejected] when it cannot. Whether it is
      * risky is Skydive's to judge, and Skydive asks through [confirm].
      */
     suspend fun prepare(command: PortalCommand) {}
 
-    /** OpenPhoneUse: shows Skydive's own confirmation request; true only when the user explicitly approved. */
+    /** My Omni: shows Skydive's own confirmation request; true only when the user explicitly approved. */
     suspend fun confirm(
         title: String,
         detail: String?,

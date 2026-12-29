@@ -78,6 +78,7 @@ import com.phoneuse.chat.MessageRole
 import com.phoneuse.files.AttachmentStore
 import com.phoneuse.i18n.tr
 import com.phoneuse.skydive.SkydiveRuntime
+import com.phoneuse.ui.background.LocalCustomBackground
 import com.phoneuse.ui.fold.FoldLayoutPolicy
 import com.phoneuse.ui.theme.Buddy
 import com.phoneuse.ui.theme.BuddyMood
@@ -232,8 +233,9 @@ fun ChatScreen(
 
     var hearing by remember { mutableStateOf<VoiceState?>(null) }
     val mood = if (hearing != null) BuddyMood.LISTENING else agentMood(asking = card != null, running = runningHere, acting = liveSteps.isNotEmpty())
-    Box(modifier.fillMaxSize().background(c.bg)) {
-        if (!progress) HomeLight(visible = home)
+    Box(modifier.fillMaxSize()) {
+        // With a chosen background the daylight would veil it; the media shows as picked.
+        if (!progress) HomeLight(visible = home && !LocalCustomBackground.current)
         Column(Modifier.fillMaxSize()) {
             if (progress) {
                 Box(Modifier.windowInsetsPadding(TopInsets)) { ProgressHeader(mood, onStop = { vm.stop() }) }
@@ -271,9 +273,10 @@ fun ChatScreen(
                     )
                 }
                 if (!progress) {
-                    // Messages fade out under the bar.
+                    // Messages fade out under the bar (not over a chosen background: no plain band).
                     Box(
-                        Modifier.fillMaxWidth().height(inset + BAR_HEIGHT).graphicsLayer { alpha = if (home) 0f else 1f }
+                        Modifier.fillMaxWidth().height(inset + BAR_HEIGHT)
+                            .graphicsLayer { alpha = if (home || LocalCustomBackground.current) 0f else 1f }
                             .background(Brush.verticalGradient(0f to c.bg, 0.9f to c.bg, 1f to c.bg.copy(alpha = 0f))),
                     )
                     AgentPresence(home, mood, large, largeTop, inset, level = hearing?.level ?: 0f)

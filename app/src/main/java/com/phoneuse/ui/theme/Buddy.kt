@@ -102,8 +102,8 @@ internal fun buddyFrame(mood: BuddyMood, blink: Float, sway: Float, level: Float
 
 private class Body(val light: Color, val mid: Color, val deep: Color, val warm: Color, val nub: Color, val face: Color, val faceLow: Color)
 
-private val Brand = Body(Color(0xFF9CC4FF), Color(0xFF4F74FF), Color(0xFF2B3FE0), Color(0xFFFFB38A), Color(0xFF2436BE), Color(0xFF0E1230), Color(0xFF1B2358))
-private val Sky = Body(Color(0xFFF2FAFF), Color(0xFF9BD8FF), Color(0xFF3F9DFF), Color(0xFFFFE0C2), Color(0xFF2E86E6), Color(0xFF0B2440), Color(0xFF15406B))
+private val Brand = Body(Color(0xFF93C5FD), Color(0xFF3B82F6), Color(0xFF1D4ED8), Color(0xFF60A5FA), Color(0xFF1D4ED8), Color(0xFF060A14), Color(0xFF1E40AF))
+private val Sky = Body(Color(0xFFDBEAFE), Color(0xFF93C5FD), Color(0xFF60A5FA), Color(0xFFBFDBFE), Color(0xFF3B82F6), Color(0xFF172554), Color(0xFF2563EB))
 
 /** Draws the character into the whole [DrawScope]; also used by the floating bubble, which is a plain View. */
 internal fun DrawScope.drawBuddy(frame: BuddyFrame, tone: BuddyTone = BuddyTone.BRAND) {

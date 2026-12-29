@@ -52,7 +52,7 @@ class ExportFormatsTest {
 
     @Test fun markdownAndTextAreReadable() {
         val md = String(ExportFormats.build(all, ExportOptions(ExportFormat.MARKDOWN, ExportRange.LAST_7), now, { null }, ZoneOffset.UTC).bytes)
-        assertTrue(md.startsWith("# OpenPhoneUse"))
+        assertTrue(md.startsWith("# My Omni"))
         assertTrue("## Recent" in md)
         assertFalse("long ago" in md)
         val txt = ExportFormats.build(all, ExportOptions(ExportFormat.TEXT), now, { null }, ZoneOffset.UTC)

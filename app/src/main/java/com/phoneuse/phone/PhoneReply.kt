@@ -12,10 +12,10 @@ class PhoneOutcome private constructor(
     internal val volumeMatched: Boolean = false,
 ) {
     companion object {
-        val alarmRequested get() = PhoneOutcome(tr("OpenPhoneUse asked the clock app to set the alarm.", "시계 앱에 알람 설정을 요청했어요."), true)
+        val alarmRequested get() = PhoneOutcome(tr("My Omni asked the clock app to set the alarm.", "시계 앱에 알람 설정을 요청했어요."), true)
         val alarmVerified get() = PhoneOutcome(tr("The phone showed an alarm at the requested time.", "요청한 시각에 울릴 알람을 확인했어요."))
-        val timerRequested get() = PhoneOutcome(tr("OpenPhoneUse asked the clock app to start the timer.", "시계 앱에 타이머 시작을 요청했어요."), true)
-        val callRequested get() = PhoneOutcome(tr("OpenPhoneUse asked the phone to place the call.", "휴대폰에 통화 시작을 요청했어요."), true)
+        val timerRequested get() = PhoneOutcome(tr("My Omni asked the clock app to start the timer.", "시계 앱에 타이머 시작을 요청했어요."), true)
+        val callRequested get() = PhoneOutcome(tr("My Omni asked the phone to place the call.", "휴대폰에 통화 시작을 요청했어요."), true)
         val callStarted get() = PhoneOutcome(tr("The phone reported that a call had started.", "휴대폰에서 통화가 시작된 것을 확인했어요."))
 
         fun flashlightRequested(on: Boolean) = PhoneOutcome(
@@ -25,7 +25,7 @@ class PhoneOutcome private constructor(
         )
 
         fun mediaReadback(playing: Boolean?): PhoneOutcome {
-            val sent = tr("OpenPhoneUse sent the media button press.", "OpenPhoneUse가 미디어 버튼 입력을 보냈어요.")
+            val sent = tr("My Omni sent the media button press.", "My Omni가 미디어 버튼 입력을 보냈어요.")
             val state = when (playing) {
                 true -> tr("The phone reported active playback afterward.", "이후 휴대폰에서 미디어가 재생 중인 것을 확인했어요.")
                 false -> tr("The phone reported no active playback afterward.", "이후 휴대폰에서 재생 중인 미디어가 없었어요.")
@@ -35,7 +35,7 @@ class PhoneOutcome private constructor(
         }
 
         fun photosCopied(copied: Int, total: Int) = PhoneOutcome(
-            tr("OpenPhoneUse copied $copied of $total photos to the album.", "앨범에 사진 ${total}장 중 ${copied}장을 복사했어요."),
+            tr("My Omni copied $copied of $total photos to the album.", "앨범에 사진 ${total}장 중 ${copied}장을 복사했어요."),
         )
 
         fun volumeReadback(
@@ -43,23 +43,23 @@ class PhoneOutcome private constructor(
             matched: Boolean = false,
         ): PhoneOutcome {
             val volume = when {
-                level == null && requestedLevel != null -> tr("OpenPhoneUse requested $requestedLevel% volume.", "음량을 ${requestedLevel}%로 설정해 달라고 요청했어요.")
+                level == null && requestedLevel != null -> tr("My Omni requested $requestedLevel% volume.", "음량을 ${requestedLevel}%로 설정해 달라고 요청했어요.")
                 level == null -> null
                 requestedLevel == null || level == requestedLevel -> tr("The phone reported $level% volume.", "휴대폰 음량이 ${level}%인 것을 확인했어요.")
                 else -> tr(
-                    "OpenPhoneUse requested $requestedLevel% volume. The phone reported $level% afterward.",
+                    "My Omni requested $requestedLevel% volume. The phone reported $level% afterward.",
                     "요청한 음량은 ${requestedLevel}%였고 조절 후 확인한 음량은 ${level}%였어요.",
                 )
             }
             val ringer = when {
                 requestedRinger == null -> null
                 reportedRinger == null -> tr(
-                    "OpenPhoneUse requested ${requestedRinger.id} mode.",
+                    "My Omni requested ${requestedRinger.id} mode.",
                     "${requestedRinger.label} 모드를 요청했어요.",
                 )
                 requestedRinger == reportedRinger -> tr("The phone reported ${reportedRinger.id} mode.", "휴대폰이 ${reportedRinger.label} 모드인 것을 확인했어요.")
                 else -> tr(
-                    "OpenPhoneUse requested ${requestedRinger.id} mode. The phone reported ${reportedRinger.id} mode afterward.",
+                    "My Omni requested ${requestedRinger.id} mode. The phone reported ${reportedRinger.id} mode afterward.",
                     "${requestedRinger.label} 모드를 요청했지만 조절 후 확인한 벨 모드는 ${reportedRinger.label}였어요.",
                 )
             }
@@ -68,10 +68,10 @@ class PhoneOutcome private constructor(
         }
 
         fun ringerBeforeVolumeFailure(mode: RingerMode, verified: Boolean) = if (verified) PhoneOutcome(tr(
-            "The phone reported ${mode.id} mode. OpenPhoneUse couldn't finish setting the volume.",
+            "The phone reported ${mode.id} mode. My Omni couldn't finish setting the volume.",
             "${mode.label} 모드인 것을 확인했지만 음량 설정을 완료하지 못했어요.",
         )) else PhoneOutcome(tr(
-            "OpenPhoneUse requested ${mode.id} mode and couldn't finish setting the volume.",
+            "My Omni requested ${mode.id} mode and couldn't finish setting the volume.",
             "${mode.label} 모드를 요청했지만 음량 설정을 완료하지 못했어요.",
         ), true)
     }

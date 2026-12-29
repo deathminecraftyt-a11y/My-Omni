@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">My Omni (basé sur OpenPhoneUse) est un assistant IA qui lit l’écran et appuie et saisit du texte dans les applications uniquement pour accomplir les tâches que vous demandez. Pendant qu’il travaille sur une tâche, le contenu de l’écran de cette tâche est envoyé au fournisseur d’IA que vous avez connecté. Vous pouvez l’arrêter à tout moment, et il demande avant de payer, ainsi qu’avant d’envoyer ou de supprimer quoi que ce soit que vous n’avez pas demandé.</string>
+</resources>

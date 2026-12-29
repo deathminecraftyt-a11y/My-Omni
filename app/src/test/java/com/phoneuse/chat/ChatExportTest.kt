@@ -27,6 +27,6 @@ class ChatExportTest {
     }
 
     @Test fun fileNameHasTheTime() {
-        assertEquals("phone-use-chats-19700101-0900.json", ChatExport.fileName(0L, ZoneId.of("Asia/Seoul")))
+        assertEquals("my-omni-chats-19700101-0900.json", ChatExport.fileName(0L, ZoneId.of("Asia/Seoul")))
     }
 }

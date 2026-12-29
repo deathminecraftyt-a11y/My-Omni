@@ -1,6 +1,9 @@
 package com.phoneuse.ui.settings
 
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,11 +29,14 @@ import androidx.compose.ui.unit.sp
 import com.phoneuse.BuildConfig
 import com.phoneuse.agent.AnswerLength
 import com.phoneuse.agent.Personalization
+import com.phoneuse.app.BackgroundChoice
+import com.phoneuse.app.BackgroundKind
 import com.phoneuse.app.ControlSpeed
 import com.phoneuse.app.FontSize
 import com.phoneuse.app.QuietHours
 import com.phoneuse.app.SettingsStore
 import com.phoneuse.app.ThemeMode
+import com.phoneuse.files.BackgroundStore
 import com.phoneuse.i18n.tr
 import com.phoneuse.ui.chat.DeleteDialog
 import com.phoneuse.ui.theme.BodyText
@@ -127,7 +133,7 @@ internal fun NotificationsPage(settings: SettingsStore, resumeTick: Int, onBack:
     }
     if (quietDialog) ChoiceDialog(
         tr("Quiet hours", "방해하지 않는 시간"), QUIET_OPTIONS.map { it to quietLabel(it) }, if (quiet.on) quiet else QUIET_OPTIONS.first(), { quietDialog = false },
-        note = tr("During this time, OpenPhoneUse notifications arrive without sound or vibration.", "이 시간에는 OpenPhoneUse 알림이 소리와 진동 없이 와요."),
+        note = tr("During this time, My Omni notifications arrive without sound or vibration.", "이 시간에는 My Omni 알림이 소리와 진동 없이 와요."),
     ) { v -> scope.launch { settings.setQuietHours(v) } }
 }
 
@@ -160,16 +166,71 @@ internal fun VoicePage(settings: SettingsStore, onBack: () -> Unit, modifier: Mo
     }
 }
 
-/** "화면 표시": theme and text size, each chosen right on the page. */
+/** "화면 표시": theme and text size, each chosen right on the page, then the background photo/video. */
 @Composable
 internal fun DisplayPage(settings: SettingsStore, theme: ThemeMode, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val fontSize by settings.fontSize.collectAsState(FontSize.DEFAULT)
+    val background by settings.background.collectAsState(BackgroundChoice())
+    var backgroundBusy by remember { mutableStateOf(false) }
+    val backgroundPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null && !backgroundBusy) {
+            backgroundBusy = true
+            scope.launch {
+                try {
+                    when (val result = BackgroundStore(context).import(uri)) {
+                        is BackgroundStore.Result.Stored ->
+                            settings.setBackground(BackgroundChoice(result.kind, result.fileName))
+                        is BackgroundStore.Result.Refused ->
+                            Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
+                    }
+                } finally {
+                    backgroundBusy = false
+                }
+            }
+        }
+    }
     SettingsPage(tr("Display", "화면 표시"), onBack, modifier) {
         Section(tr("Theme", "테마"))
         AnchoredSegment("display.theme") { Segmented(THEME_OPTIONS, theme, { scope.launch { settings.setThemeMode(it) } }) }
         Section(tr("Text size", "글자 크기"))
         AnchoredSegment("display.font") { Segmented(FONT_LABELS, fontSize, { scope.launch { settings.setFontSize(it) } }) }
+        Section(tr("Background", "배경"))
+        Group {
+            NavRow(
+                PuIcons.Photo, tr("Photo or video background", "사진·동영상 배경"),
+                when {
+                    backgroundBusy -> tr("Copying…", "복사 중…")
+                    background.kind == BackgroundKind.PHOTO -> tr("Photo", "사진")
+                    background.kind == BackgroundKind.VIDEO -> tr("Video", "동영상")
+                    else -> tr("None", "없음")
+                },
+                sub = tr("Behind the whole app; a video plays muted, in a loop", "앱 전체 뒤에 깔려요. 동영상은 소리 없이 반복 재생돼요"),
+                onClick = {
+                    if (!backgroundBusy) {
+                        backgroundPicker.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo),
+                        )
+                    }
+                },
+                first = true, anchor = "display.background",
+            )
+            if (background.kind != BackgroundKind.NONE) {
+                NavRow(
+                    PuIcons.Trash, tr("Remove background", "배경 지우기"), null,
+                    onClick = {
+                        if (!backgroundBusy) {
+                            scope.launch {
+                                settings.setBackground(BackgroundChoice())
+                                BackgroundStore(context).clear()
+                            }
+                        }
+                    },
+                    color = pu.danger,
+                )
+            }
+        }
     }
 }
 
@@ -216,8 +277,8 @@ internal fun AdvancedPage(settings: SettingsStore, onBack: () -> Unit, modifier:
 @Composable
 internal fun AboutPage(onOpenLicenses: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     SettingsPage(tr("About", "앱 정보"), onBack, modifier) {
-        Text("OpenPhoneUse", Modifier.fillMaxWidth().padding(top = 16.dp), fontSize = 20.sp, color = pu.text, textAlign = TextAlign.Center)
-        Text(tr("An open-source AI that uses your phone for you", "폰을 대신 써 주는 오픈소스 AI"), Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), fontSize = 13.sp, color = pu.textSub, textAlign = TextAlign.Center)
+        Text("My Omni", Modifier.fillMaxWidth().padding(top = 16.dp), fontSize = 20.sp, color = pu.text, textAlign = TextAlign.Center)
+        Text(tr("Based on OpenPhoneUse — an open-source AI that uses your phone for you", "OpenPhoneUse 기반 — 폰을 대신 써 주는 오픈소스 AI"), Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), fontSize = 13.sp, color = pu.textSub, textAlign = TextAlign.Center)
         Group {
             SettingRow(PuIcons.Info, tr("Version", "버전"), anchor = "about.version") { ValueText(BuildConfig.VERSION_NAME, mono = true, chevron = false) }
             NavRow(PuIcons.File, tr("Open-source licenses", "오픈소스 라이선스"), null, sub = tr("Libraries bundled in this app", "이 앱에 들어 있는 라이브러리"), onClick = onOpenLicenses, anchor = "about.licenses")
@@ -287,7 +348,7 @@ internal fun PrivacyPage(
     if (deleteAllDialog) {
         DeleteDialog(
             title = tr("Delete all chats and memory?", "모든 대화와 기억을 지울까요?"),
-            body = tr("Saved chats and messages, memories, app tips, 'About me', notification history, routines and usage will all be deleted. ", "저장된 대화와 메시지, 기억, 앱 조작 요령, '나에 대해', 알림 기록, 루틴과 사용량이 전부 지워져요. ") +
+            body = tr("Saved chats and messages, memories, app tips, 'About me', notification history, routines, usage and the background photo or video will all be deleted. ", "저장된 대화와 메시지, 기억, 앱 조작 요령, '나에 대해', 알림 기록, 루틴, 사용량과 배경 사진/동영상이 전부 지워져요. ") +
                 tr("This can't be undone. Sign-ins and keys stay (you can remove them under Permissions).", "되돌릴 수 없어요. 로그인과 키는 남아요(권한 화면에서 해제할 수 있어요)."),
             confirm = tr("Delete all", "모두 삭제"),
             onConfirm = {

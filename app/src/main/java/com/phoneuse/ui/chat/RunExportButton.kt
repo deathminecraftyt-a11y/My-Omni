@@ -80,7 +80,7 @@ internal fun RunExportButton(reply: ChatMessage) {
         tr("Review before saving", "저장할 내용 확인"),
         onDismiss = close,
         confirm = tr("Save", "저장"),
-        onConfirm = { pending = preview; save.launch("OpenPhoneUse-${reply.id}.txt") },
+        onConfirm = { pending = preview; save.launch("My-Omni-${reply.id}.txt") },
         dismiss = tr("Cancel", "취소"),
     ) {
         val label = tr("Include private text, results, queries and links", "개인 입력·결과·검색어·링크 포함")
