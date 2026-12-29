@@ -124,7 +124,7 @@ class LiteModeTest {
         var total = 0
         for (item in lite) {
             val text = when (item) {
-                is InputItem.UserText -> item.text.also { assertTrue(it.images.isEmpty()) }
+                is InputItem.UserText -> item.text.also { assertTrue(item.images.isEmpty()) }
                 is InputItem.AssistantText -> item.text
                 else -> error("unexpected $item")
             }
