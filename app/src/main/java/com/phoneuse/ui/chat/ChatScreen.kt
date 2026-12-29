@@ -233,9 +233,10 @@ fun ChatScreen(
 
     var hearing by remember { mutableStateOf<VoiceState?>(null) }
     val mood = if (hearing != null) BuddyMood.LISTENING else agentMood(asking = card != null, running = runningHere, acting = liveSteps.isNotEmpty())
+    val customBackground = LocalCustomBackground.current
     Box(modifier.fillMaxSize()) {
         // With a chosen background the daylight would veil it; the media shows as picked.
-        if (!progress) HomeLight(visible = home && !LocalCustomBackground.current)
+        if (!progress) HomeLight(visible = home && !customBackground)
         Column(Modifier.fillMaxSize()) {
             if (progress) {
                 Box(Modifier.windowInsetsPadding(TopInsets)) { ProgressHeader(mood, onStop = { vm.stop() }) }
@@ -276,7 +277,7 @@ fun ChatScreen(
                     // Messages fade out under the bar (not over a chosen background: no plain band).
                     Box(
                         Modifier.fillMaxWidth().height(inset + BAR_HEIGHT)
-                            .graphicsLayer { alpha = if (home || LocalCustomBackground.current) 0f else 1f }
+                            .graphicsLayer { alpha = if (home || customBackground) 0f else 1f }
                             .background(Brush.verticalGradient(0f to c.bg, 0.9f to c.bg, 1f to c.bg.copy(alpha = 0f))),
                     )
                     AgentPresence(home, mood, large, largeTop, inset, level = hearing?.level ?: 0f)

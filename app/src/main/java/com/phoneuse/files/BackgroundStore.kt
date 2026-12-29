@@ -59,6 +59,12 @@ class BackgroundStore(context: Context) {
         }
     }
 
+    /** Deletes every kept file except [fileName]; call only after the setting records it. */
+    suspend fun pruneExcept(fileName: String) = withContext(Dispatchers.IO) {
+        dir.listFiles()?.forEach { if (it.name != fileName) it.delete() }
+        Unit
+    }
+
     /** Removes the background file(s); the caller resets the setting to the plain background. */
     suspend fun clear() = withContext(Dispatchers.IO) {
         dir.listFiles()?.forEach { it.delete() }
@@ -145,8 +151,8 @@ class BackgroundStore(context: Context) {
     }
 
     /**
-     * Writes through a temporary file in the same folder, renames it over [name], then deletes every
-     * other file in the folder (the previous background). A failure leaves the previous background kept.
+     * Writes through a temporary file in the same folder and renames it over [name]. The previous
+     * background stays until the caller records the new one and calls [pruneExcept].
      */
     private fun writeAtomically(name: String, write: (File) -> Unit) {
         val folder = dir
@@ -157,7 +163,6 @@ class BackgroundStore(context: Context) {
         } finally {
             tmp.delete()
         }
-        folder.listFiles()?.forEach { if (it.name != name) it.delete() }
     }
 
     /** Transparency on white, as [AttachmentStore] saves its JPEGs. */

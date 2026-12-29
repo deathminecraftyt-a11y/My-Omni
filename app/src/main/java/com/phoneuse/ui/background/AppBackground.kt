@@ -6,6 +6,7 @@ import android.graphics.SurfaceTexture
 import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer
 import android.view.Surface
+import android.view.View
 import android.view.TextureView
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -63,7 +65,7 @@ fun AppBackground(choice: BackgroundChoice, modifier: Modifier = Modifier) {
         if (file != null) {
             when (choice.kind) {
                 BackgroundKind.PHOTO -> PhotoBackground(file)
-                BackgroundKind.VIDEO -> VideoBackground(file)
+                BackgroundKind.VIDEO -> key(file.path) { VideoBackground(file) }
                 BackgroundKind.NONE -> Unit
             }
         }
@@ -166,7 +168,8 @@ private fun VideoBackground(file: File) {
     AndroidView(
         factory = { ctx ->
             TextureView(ctx).apply {
-                isOpaque = true
+                isOpaque = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                     override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
                         val retriever = MediaMetadataRetriever()

@@ -66,8 +66,8 @@ internal fun LicensesPage(onBack: () -> Unit, modifier: Modifier) {
         ) {
             Text(
                 tr(
-                    "My Omni is based on OpenPhoneUse (https://github.com/joungminsung/OpenPhoneUse). My Omni's own code is under the MIT License; the original OpenPhoneUse license text is below. This build also bundles the libraries below, each under its own license.",
-                    "My Omni는 OpenPhoneUse(https://github.com/joungminsung/OpenPhoneUse)를 기반으로 해요. My Omni의 코드는 MIT 라이선스이고, OpenPhoneUse 원본 라이선스 전문은 아래에 있어요. 이 앱에는 아래 라이브러리도 들어 있고, 각자의 라이선스를 따라요.",
+                    "My Omni is a personal adaptation of OpenPhoneUse (https://github.com/joungminsung/OpenPhoneUse), kept under OpenPhoneUse's MIT License; the original license text is below. This build also bundles the libraries below, each under its own license.",
+                    "My Omni는 OpenPhoneUse(https://github.com/joungminsung/OpenPhoneUse)를 기반으로 한 개인용 앱이에요. OpenPhoneUse의 MIT 라이선스를 따르고, 원본 라이선스 전문은 아래에 있어요. 이 앱에는 아래 라이브러리도 들어 있고, 각자의 라이선스를 따라요.",
                 ),
                 Modifier.padding(horizontal = 6.dp, vertical = 4.dp), fontSize = 13.5.sp, lineHeight = 20.sp, color = c.textSub,
             )

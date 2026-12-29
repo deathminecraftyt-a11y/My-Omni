@@ -242,7 +242,7 @@ fun StopCircle(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /** Text and icons on the danger colour. */
-val PuColors.onDanger: Color get() = if (dark) onPrimary else Color.White
+val PuColors.onDanger: Color get() = if (dark) Color(0xFF060A14) else Color.White
 
 /** A switch in the accent colour (black on light, white on dark), with a 48dp target. */
 @Composable

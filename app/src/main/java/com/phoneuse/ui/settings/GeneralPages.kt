@@ -45,6 +45,7 @@ import com.phoneuse.ui.theme.PuDialog
 import com.phoneuse.ui.theme.PuIcons
 import com.phoneuse.ui.theme.Segmented
 import com.phoneuse.ui.theme.pu
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** "맞춤 설정": how it talks to you and what it knows about you. Memory has its own tab. */
@@ -180,11 +181,21 @@ internal fun DisplayPage(settings: SettingsStore, theme: ThemeMode, onBack: () -
             scope.launch {
                 try {
                     when (val result = BackgroundStore(context).import(uri)) {
-                        is BackgroundStore.Result.Stored ->
+                        is BackgroundStore.Result.Stored -> {
                             settings.setBackground(BackgroundChoice(result.kind, result.fileName))
+                            BackgroundStore(context).pruneExcept(result.fileName)
+                        }
                         is BackgroundStore.Result.Refused ->
                             Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
                     }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        context,
+                        tr("Couldn't set that background", "배경을 설정하지 못했어요"),
+                        Toast.LENGTH_LONG,
+                    ).show()
                 } finally {
                     backgroundBusy = false
                 }
@@ -222,8 +233,18 @@ internal fun DisplayPage(settings: SettingsStore, theme: ThemeMode, onBack: () -
                     onClick = {
                         if (!backgroundBusy) {
                             scope.launch {
-                                settings.setBackground(BackgroundChoice())
-                                BackgroundStore(context).clear()
+                                try {
+                                    settings.setBackground(BackgroundChoice())
+                                    BackgroundStore(context).clear()
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    Toast.makeText(
+                                        context,
+                                        tr("Couldn't remove that background", "배경을 지우지 못했어요"),
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
                             }
                         }
                     },

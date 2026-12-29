@@ -31,7 +31,7 @@ fun confirmCopy(category: RiskCategory, summary: String): ConfirmCopy {
             question = tr("Move $total file${if (total == 1) "" else "s"} to the trash?", "파일 ${total}개를 휴지통으로 옮길까요?"),
             details = paths + listOfNotNull(if (extra > 0) tr("$extra more", "외 ${extra}개") else null),
             monoDetails = true,
-            note = tr("Moves them to the app's trash folder (.PhoneUseTrash). You can restore them later.", "앱 휴지통 폴더(.PhoneUseTrash)로 옮겨요. 나중에 되돌릴 수 있어요."),
+            note = tr("Moves them to the app's trash folder. You can restore them later.", "앱 휴지통 폴더로 옮겨요. 나중에 되돌릴 수 있어요."),
             allowLabel = tr("Move to trash", "휴지통으로 옮기기"),
         )
     }

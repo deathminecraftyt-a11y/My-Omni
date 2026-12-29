@@ -11,6 +11,8 @@
 
 <h1 align="center">OpenPhoneUse：Android 向けオープンソースのスマホ AI エージェント</h1>
 
+> My Omni は OpenPhoneUse をベースにした個人用アプリです。以下の内容・ダウンロード・ベンチマークは上流の OpenPhoneUse のものです。
+
 <p align="center">
   <b>OpenPhoneUse は、AI が Android スマホを代わりに操作してくれる、無料のオープンソースアプリです。</b><br>
   やりたいことを普段の言葉で伝えるだけ。画面を読み、タップや入力をして、アプリを行き来しながら最後までやり遂げます。<br>
