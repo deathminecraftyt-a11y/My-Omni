@@ -4,6 +4,10 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- Voice input can use a trusted OpenAI-compatible HTTPS transcription endpoint on phones without a system speech service. Choose it in Settings → Voice → Speech recognition. (#99)
+
 ### Fixed
 
 - Alarm cards now explain why a direct request can still need confirmation, including when the assistant checked the screen on launch. (#126)
