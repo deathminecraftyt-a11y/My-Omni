@@ -1,6 +1,5 @@
 package com.phoneuse.ui.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,7 +54,7 @@ internal fun LicensesPage(onBack: () -> Unit, modifier: Modifier) {
     }
     var opened by remember { mutableStateOf<String?>(null) }
 
-    Column(modifier.fillMaxSize().background(c.bg)) {
+    Column(modifier.fillMaxSize()) {
         ScreenBar(tr("Open-source licenses", "오픈소스 라이선스"), onBack)
         val list = notices
         Column(
@@ -67,23 +66,23 @@ internal fun LicensesPage(onBack: () -> Unit, modifier: Modifier) {
         ) {
             Text(
                 tr(
-                    "OpenPhoneUse's own code is under the MIT License. This build also bundles the libraries below, each under its own license.",
-                    "OpenPhoneUse의 코드는 MIT 라이선스예요. 이 앱에는 아래 라이브러리도 들어 있고, 각자의 라이선스를 따라요.",
+                    "My Omni is a personal adaptation of OpenPhoneUse (https://github.com/joungminsung/OpenPhoneUse), kept under OpenPhoneUse's MIT License; the original license text is below. This build also bundles the libraries below, each under its own license.",
+                    "My Omni는 OpenPhoneUse(https://github.com/joungminsung/OpenPhoneUse)를 기반으로 한 개인용 앱이에요. OpenPhoneUse의 MIT 라이선스를 따르고, 원본 라이선스 전문은 아래에 있어요. 이 앱에는 아래 라이브러리도 들어 있고, 각자의 라이선스를 따라요.",
                 ),
                 Modifier.padding(horizontal = 6.dp, vertical = 4.dp), fontSize = 13.5.sp, lineHeight = 20.sp, color = c.textSub,
             )
             if (list == null) return@Column
             if (list.libraries.isEmpty()) {
                 Text(tr("Couldn't load the list.", "목록을 불러오지 못했어요."), Modifier.padding(6.dp), fontSize = 14.sp, color = c.textSub)
-                return@Column
-            }
-            SectionLabel(tr("Libraries · ${list.libraries.size}", "라이브러리 · ${list.libraries.size}개"))
-            Panel {
-                list.libraries.forEachIndexed { i, lib -> LibraryRow(lib, first = i == 0, texts = list.texts) }
+            } else {
+                SectionLabel(tr("Libraries · ${list.libraries.size}", "라이브러리 · ${list.libraries.size}개"))
+                Panel {
+                    list.libraries.forEachIndexed { i, lib -> LibraryRow(lib, first = i == 0, texts = list.texts) }
+                }
             }
             SectionLabel(tr("License texts", "라이선스 전문"))
             Panel {
-                list.texts.forEachIndexed { i, license ->
+                (listOf(OPENPHONEUSE_LICENSE) + list.texts).forEachIndexed { i, license ->
                     val open = opened == license.id
                     LicenseDivider(first = i == 0)
                     Column(
@@ -125,3 +124,32 @@ private fun LibraryRow(lib: LicensedLibrary, first: Boolean, texts: List<License
 private fun LicenseDivider(first: Boolean) {
     if (!first) PanelDivider()
 }
+
+private val OPENPHONEUSE_LICENSE = LicenseText(
+    "MIT-openphoneuse",
+    "MIT License (OpenPhoneUse)",
+    "https://github.com/joungminsung/OpenPhoneUse",
+    """
+MIT License
+
+Copyright (c) 2026 joungminsung
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+    """.trimIndent(),
+)

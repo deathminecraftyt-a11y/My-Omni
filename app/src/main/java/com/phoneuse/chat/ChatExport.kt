@@ -29,7 +29,7 @@ object ChatExport {
      */
     fun json(conversations: List<Pair<Conversation, List<ChatMessage>>>, exportedAt: Long, attachmentPath: ((Attachment) -> String)? = null): String {
         val root = buildJsonObject {
-            put("app", "OpenPhoneUse")
+            put("app", "My Omni")
             put("exported_at", Instant.ofEpochMilli(exportedAt).toString())
             putJsonArray("conversations") {
                 for ((c, messages) in conversations) {
@@ -65,9 +65,9 @@ object ChatExport {
         }
     }
 
-    /** The file name for an export made at [at], e.g. phone-use-chats-20261102-2130.json. */
+    /** The file name for an export made at [at], e.g. my-omni-chats-20261102-2130.json. */
     fun fileName(at: Long, zone: ZoneId = ZoneId.systemDefault()): String =
-        "phone-use-chats-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmm").withZone(zone).format(Instant.ofEpochMilli(at)) + ".json"
+        "my-omni-chats-" + DateTimeFormatter.ofPattern("yyyyMMdd-HHmm").withZone(zone).format(Instant.ofEpochMilli(at)) + ".json"
 
     /** Writes the export to Downloads (MediaStore, no permission needed); returns the file name. */
     suspend fun saveToDownloads(context: Context, repo: ChatRepository, now: Long = System.currentTimeMillis()): String =

@@ -108,7 +108,7 @@ internal class AccessibilitySkydiveSession(
     override val events get() = peer.events
     override val frameAfterInput get() = sentGeneration == inputGeneration
     override val visibleSinceMillis get() = backgroundSince.value?.takeIf { it == frameFor }
-    override val overlayProblem get() = "OpenPhoneUse is open".takeIf { backgroundSince.value == null }
+    override val overlayProblem get() = "My Omni is open".takeIf { backgroundSince.value == null }
 
     @Volatile override var streamProblem: String? = null
         private set

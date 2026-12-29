@@ -205,7 +205,7 @@ class SkydiveAgentTest {
         capture: Long = 0,
     ) = """{"op":"ready","command_id":"$id","input_video_capture_ntp_ms":$capture,"command":{$command}}"""
 
-    // OpenPhoneUse
+    // My Omni
     @Test
     fun `an inspection is answered with its status alone`() =
         runTest {
@@ -215,7 +215,7 @@ class SkydiveAgentTest {
             assertEquals(setOf("command_id", "status", "timestamp"), receipt.keys)
         }
 
-    // OpenPhoneUse
+    // My Omni
     @Test
     fun `a service error names what was refused`() =
         runTest {
@@ -226,7 +226,7 @@ class SkydiveAgentTest {
             assertFalse("secret" in result.summary)
         }
 
-    // OpenPhoneUse
+    // My Omni
     @Test
     fun `stop works while an input waits and nothing is dispatched`() =
         runTest {
@@ -240,7 +240,7 @@ class SkydiveAgentTest {
             assertTrue(peer.closed)
         }
 
-    // OpenPhoneUse
+    // My Omni
     @Test
     fun `the service's own confirmation succeeds only when the user approves`() =
         runTest {

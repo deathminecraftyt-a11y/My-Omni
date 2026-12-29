@@ -13,10 +13,10 @@ sealed class ActionFact(
     abstract fun detail(): String
 
     val uncertain: String? get() = if (unverified)
-        tr("OpenPhoneUse couldn't confirm the outcome.", "OpenPhoneUse가 결과를 확인하지 못했어요.") else null
+        tr("My Omni couldn't confirm the outcome.", "My Omni가 결과를 확인하지 못했어요.") else null
 
     object Unknown : ActionFact(unverified = true) {
-        override fun detail() = tr("OpenPhoneUse tried this step.", "OpenPhoneUse가 이 단계를 시도했어요.")
+        override fun detail() = tr("My Omni tried this step.", "My Omni가 이 단계를 시도했어요.")
     }
 
     /** This describes the operation's return, without making a claim about an external or lasting effect. */
@@ -25,11 +25,11 @@ sealed class ActionFact(
     }
 
     object Read : ActionFact() {
-        override fun detail() = tr("OpenPhoneUse read the screen.", "OpenPhoneUse가 화면을 읽었어요.")
+        override fun detail() = tr("My Omni read the screen.", "My Omni가 화면을 읽었어요.")
     }
 
     object Failed : ActionFact() {
-        override fun detail() = tr("OpenPhoneUse couldn't complete this step.", "OpenPhoneUse가 이 단계를 완료하지 못했어요.")
+        override fun detail() = tr("My Omni couldn't complete this step.", "My Omni가 이 단계를 완료하지 못했어요.")
     }
 
     object Declined : ActionFact() {
@@ -41,19 +41,19 @@ sealed class ActionFact(
     }
 
     object Permission : ActionFact() {
-        override fun detail() = tr("OpenPhoneUse needed permission to continue.", "계속하려면 권한이 필요했어요.")
+        override fun detail() = tr("My Omni needed permission to continue.", "계속하려면 권한이 필요했어요.")
     }
 
     object ScreenUnavailable : ActionFact() {
-        override fun detail() = tr("OpenPhoneUse couldn't read the screen it needed.", "OpenPhoneUse가 필요한 화면을 읽지 못했어요.")
+        override fun detail() = tr("My Omni couldn't read the screen it needed.", "My Omni가 필요한 화면을 읽지 못했어요.")
     }
 
     object TargetChanged : ActionFact() {
-        override fun detail() = tr("OpenPhoneUse stopped because the screen had changed.", "화면이 바뀌어 OpenPhoneUse가 멈췄어요.")
+        override fun detail() = tr("My Omni stopped because the screen had changed.", "화면이 바뀌어 My Omni가 멈췄어요.")
     }
 
     object TargetMissing : ActionFact() {
-        override fun detail() = tr("OpenPhoneUse couldn't find the requested control.", "OpenPhoneUse가 요청된 항목을 찾지 못했어요.")
+        override fun detail() = tr("My Omni couldn't find the requested control.", "My Omni가 요청된 항목을 찾지 못했어요.")
     }
 
     object Interrupted : ActionFact() {
@@ -61,7 +61,7 @@ sealed class ActionFact(
     }
 
     object Waited : ActionFact() {
-        override fun detail() = tr("OpenPhoneUse waited before continuing.", "OpenPhoneUse가 잠시 기다렸어요.")
+        override fun detail() = tr("My Omni waited before continuing.", "My Omni가 잠시 기다렸어요.")
     }
 
     data class FilesMoved(val moved: Int, val matched: Int) : ActionFact() {
@@ -79,7 +79,7 @@ sealed class ActionFact(
     }
 
     object TextSubmitFailed : ActionFact() {
-        override fun detail() = tr("OpenPhoneUse entered the text and couldn't submit it.", "텍스트를 입력했지만 제출하지 못했어요.")
+        override fun detail() = tr("My Omni entered the text and couldn't submit it.", "텍스트를 입력했지만 제출하지 못했어요.")
     }
 
     class Native(private val outcome: PhoneOutcome) : ActionFact(unverified = outcome.unverified) {
@@ -96,20 +96,20 @@ sealed class ActionFact(
         internal val helperTargetLabel: String? = null,
     ) : ActionFact(unverified = true) {
         override fun detail() = when (tool) {
-            "tap" -> tr("OpenPhoneUse tapped the screen.", "OpenPhoneUse가 화면을 탭했어요.")
-            "long_press" -> tr("OpenPhoneUse pressed and held the screen.", "OpenPhoneUse가 화면을 길게 눌렀어요.")
-            "type_text" -> tr("OpenPhoneUse entered text.", "OpenPhoneUse가 텍스트를 입력했어요.")
+            "tap" -> tr("My Omni tapped the screen.", "My Omni가 화면을 탭했어요.")
+            "long_press" -> tr("My Omni pressed and held the screen.", "My Omni가 화면을 길게 눌렀어요.")
+            "type_text" -> tr("My Omni entered text.", "My Omni가 텍스트를 입력했어요.")
             "media_control" -> PhoneOutcome.mediaReadback(null).text
-            "scroll" -> tr("OpenPhoneUse sent the scroll action.", "OpenPhoneUse가 스크롤을 시도했어요.")
+            "scroll" -> tr("My Omni sent the scroll action.", "My Omni가 스크롤을 시도했어요.")
             "swipe", "pinch", "two_finger_swipe", "rotate" ->
-                tr("OpenPhoneUse performed the gesture.", "OpenPhoneUse가 화면에서 제스처를 수행했어요.")
-            "open_app", "open_route", "open_uri" -> tr("OpenPhoneUse sent the request to open it.", "OpenPhoneUse가 열기 요청을 보냈어요.")
-            else -> tr("OpenPhoneUse sent the action to the phone.", "OpenPhoneUse가 휴대폰에 동작을 요청했어요.")
+                tr("My Omni performed the gesture.", "My Omni가 화면에서 제스처를 수행했어요.")
+            "open_app", "open_route", "open_uri" -> tr("My Omni sent the request to open it.", "My Omni가 열기 요청을 보냈어요.")
+            else -> tr("My Omni sent the action to the phone.", "My Omni가 휴대폰에 동작을 요청했어요.")
         }
     }
 
     object AppVisible : ActionFact() {
-        override fun detail() = tr("OpenPhoneUse saw the requested app in front.", "요청한 앱이 화면에 표시된 것을 확인했어요.")
+        override fun detail() = tr("My Omni saw the requested app in front.", "요청한 앱이 화면에 표시된 것을 확인했어요.")
     }
 
     class Checked(private val on: Boolean, override val repeatKey: Any?) : ActionFact() {
@@ -121,7 +121,7 @@ sealed class ActionFact(
     class Batch(val sent: Int, val total: Int, private val stop: ActionFact?, readable: Boolean) :
         ActionFact(unverified = stop == null && sent > 0, canObserve = stop == null && sent > 0 && readable) {
         override fun detail(): String {
-            val counts = tr("OpenPhoneUse carried out $sent of $total actions.", "OpenPhoneUse가 동작 ${total}개 중 ${sent}개를 수행했어요.")
+            val counts = tr("My Omni carried out $sent of $total actions.", "My Omni가 동작 ${total}개 중 ${sent}개를 수행했어요.")
             return if (stop == null) counts else "$counts ${stop.detail()}"
         }
     }

@@ -28,6 +28,12 @@ enum class AuthMode { CHATGPT, API_KEY, CLAUDE, GROK, GEMINI, COMPATIBLE }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** The chosen app background (Display); [NONE] is the plain Quantum colour. */
+enum class BackgroundKind { NONE, PHOTO, VIDEO }
+
+/** [fileName] is the kept copy in `files/background/` (see BackgroundStore); null with [BackgroundKind.NONE]. */
+data class BackgroundChoice(val kind: BackgroundKind = BackgroundKind.NONE, val fileName: String? = null)
+
 /** The side-button modes. TYPE is the stored name for "Talk right away". */
 enum class AssistAction { SUGGEST, TYPE }
 
@@ -42,7 +48,7 @@ enum class VoiceLanguage(val tag: String?) { KOREAN("ko-KR"), ENGLISH("en-US"), 
 
 /**
  * Settings "방해하지 않는 시간": minutes of the day; the span may cross midnight (23:00–07:00).
- * While inside it, OpenPhoneUse's own notifications arrive silently.
+ * While inside it, My Omni's own notifications arrive silently.
  */
 data class QuietHours(val on: Boolean = true, val startMin: Int = 23 * 60, val endMin: Int = 7 * 60) {
     fun contains(minuteOfDay: Int): Boolean = when {
@@ -166,6 +172,14 @@ class SettingsStore internal constructor(
 
     val themeMode: Flow<ThemeMode> = store.data.map { prefs ->
         prefs[THEME]?.let { s -> ThemeMode.entries.firstOrNull { it.name == s } } ?: ThemeMode.SYSTEM
+    }
+
+    /** Settings "배경": the photo/video background behind the whole app; plain until one is chosen. */
+    val background: Flow<BackgroundChoice> = store.data.map { prefs ->
+        val kind = prefs[BACKGROUND_KIND]?.let { s -> BackgroundKind.entries.firstOrNull { it.name == s } }
+            ?: BackgroundKind.NONE
+        val fileName = prefs[BACKGROUND_FILE]?.takeIf { it.isNotBlank() }
+        if (kind == BackgroundKind.NONE || fileName == null) BackgroundChoice() else BackgroundChoice(kind, fileName)
     }
 
     /** Settings "대화 기록 보관": days to keep a conversation after its last message; 0 = forever (the default). */
@@ -345,6 +359,14 @@ class SettingsStore internal constructor(
         store.edit { it[THEME] = v.name }
     }
 
+    suspend fun setBackground(v: BackgroundChoice) {
+        store.edit {
+            it[BACKGROUND_KIND] = v.kind.name
+            if (v.kind == BackgroundKind.NONE || v.fileName.isNullOrBlank()) it.remove(BACKGROUND_FILE)
+            else it[BACKGROUND_FILE] = v.fileName
+        }
+    }
+
     suspend fun setRetentionDays(v: Int) {
         require(v in RETENTION_OPTIONS)
         store.edit { it[RETENTION] = v }
@@ -454,6 +476,8 @@ class SettingsStore internal constructor(
         private val COMPATIBLE_BASE_URL = stringPreferencesKey("compatible_base_url")
         private val FAST_MODE = booleanPreferencesKey("fast_mode")
         private val THEME = stringPreferencesKey("theme_mode")
+        private val BACKGROUND_KIND = stringPreferencesKey("background_kind")
+        private val BACKGROUND_FILE = stringPreferencesKey("background_file")
         private val WEB_SEARCH = booleanPreferencesKey("web_search")
         private val MEMORY_ON = booleanPreferencesKey("memory_enabled")
         private val AUTO_REMEMBER = booleanPreferencesKey("auto_remember")

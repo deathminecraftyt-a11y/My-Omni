@@ -243,7 +243,6 @@ private fun MainPage(
     Column(
         modifier
             .fillMaxSize()
-            .background(c.bg)
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
     ) {
         if (onBack != null) ScreenBar(tr("Settings", "설정"), onBack) else TabTitle(tr("Settings", "설정"))

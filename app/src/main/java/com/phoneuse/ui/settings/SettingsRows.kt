@@ -91,7 +91,6 @@ internal fun SettingsPage(title: String, onBack: () -> Unit, modifier: Modifier 
     Column(
         modifier
             .fillMaxSize()
-            .background(pu.bg)
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
     ) {
         ScreenBar(title, onBack)

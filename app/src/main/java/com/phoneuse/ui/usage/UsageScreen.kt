@@ -106,7 +106,6 @@ fun UsageScreen(
     Column(
         modifier
             .fillMaxSize()
-            .background(c.bg)
             .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
     ) {
         ScreenBar(tr("Usage", "사용량"), onBack)

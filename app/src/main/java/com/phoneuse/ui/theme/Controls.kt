@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.phoneuse.i18n.tr
+import com.phoneuse.ui.background.LocalCustomBackground
 
 /**
  * The soft lift of things that float over the page: round top buttons, the composer, the tab bar, sheets over other
@@ -82,20 +83,22 @@ fun Modifier.floating(shape: Shape, strong: Boolean = false): Modifier =
     if (pu.dark) {
         border(1.dp, pu.line, shape)
     } else {
-        dropShadow(shape, Shadow(radius = if (strong) 32.dp else 18.dp, color = Color(0xFF1A2233).copy(alpha = if (strong) 0.16f else 0.09f), offset = DpOffset(0.dp, if (strong) 10.dp else 4.dp)))
-            .dropShadow(shape, Shadow(radius = 2.dp, color = Color(0xFF1A2233).copy(alpha = 0.06f), offset = DpOffset(0.dp, 1.dp)))
+        dropShadow(shape, Shadow(radius = if (strong) 32.dp else 18.dp, color = Color(0xFF0F2A5C).copy(alpha = if (strong) 0.16f else 0.09f), offset = DpOffset(0.dp, if (strong) 10.dp else 4.dp)))
+            .dropShadow(shape, Shadow(radius = 2.dp, color = Color(0xFF0F2A5C).copy(alpha = 0.06f), offset = DpOffset(0.dp, 1.dp)))
     }
 
 /** Lets scrolling content dissolve into the page under a title and above the tab bar instead of being cut off. */
 @Composable
 fun Modifier.scrollFade(top: Dp = 10.dp, bottom: Dp = 24.dp, bg: Color = pu.bg): Modifier {
-    val clear = bg.copy(alpha = 0f)
+    // Over a chosen photo/video background the fade is transparent: no plain band across the media.
+    val fade = if (LocalCustomBackground.current) Color.Transparent else bg
+    val clear = fade.copy(alpha = 0f)
     return drawWithContent {
         drawContent()
         val t = top.toPx()
         val b = bottom.toPx()
-        drawRect(Brush.verticalGradient(listOf(bg, clear), startY = 0f, endY = t), size = Size(size.width, t))
-        drawRect(Brush.verticalGradient(listOf(clear, bg), startY = size.height - b, endY = size.height), topLeft = Offset(0f, size.height - b), size = Size(size.width, b))
+        drawRect(Brush.verticalGradient(listOf(fade, clear), startY = 0f, endY = t), size = Size(size.width, t))
+        drawRect(Brush.verticalGradient(listOf(clear, fade), startY = size.height - b, endY = size.height), topLeft = Offset(0f, size.height - b), size = Size(size.width, b))
     }
 }
 
@@ -239,7 +242,7 @@ fun StopCircle(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /** Text and icons on the danger colour. */
-val PuColors.onDanger: Color get() = if (dark) onPrimary else Color.White
+val PuColors.onDanger: Color get() = if (dark) Color(0xFF060A14) else Color.White
 
 /** A switch in the accent colour (black on light, white on dark), with a 48dp target. */
 @Composable
@@ -404,7 +407,7 @@ fun <T> TabBar(tabs: List<PuTab<T>>, selected: T, onSelect: (T) -> Unit, modifie
             Modifier
                 .widthIn(max = 420.dp)
                 .fillMaxWidth()
-                .shadow(14.dp, CircleShape, ambientColor = Color(0x221D1834), spotColor = Color(0x221D1834))
+                .shadow(14.dp, CircleShape, ambientColor = Color(0x221D4ED8), spotColor = Color(0x221D4ED8))
                 .clip(CircleShape)
                 .background(pu.surface)
                 .border(1.dp, pu.lineSoft, CircleShape)

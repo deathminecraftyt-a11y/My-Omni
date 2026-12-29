@@ -60,7 +60,7 @@ object RoutineAuthor {
     internal fun indented(text: String): String = text.replace("\n", "\n        ")
 
     val INSTRUCTIONS: String get() = """
-        You design phone automations ("routines") for OpenPhoneUse, an AI agent that operates the user's Android phone.
+        You design phone automations ("routines") for My Omni, an AI agent that operates the user's Android phone.
         The user describes what they want in their own words. Turn it into the best routine you can: pick the trigger
         that really matches their intent, a short clear name, and an "ask" action whose prompt tells the agent exactly
         what to do each time (what to check, in which apps if it matters, and how to report back), split into short steps.

@@ -235,7 +235,6 @@ fun ConnectorsScreen(connectors: Connectors, resumeTick: Int, onBack: () -> Unit
     Column(
         modifier
             .fillMaxSize()
-            .background(c.bg)
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
     ) {
         ScreenBar(tr("Connectors", "커넥터"), onBack)

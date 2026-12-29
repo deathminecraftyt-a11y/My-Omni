@@ -44,7 +44,7 @@ object RoutineSuggester {
     const val MAX_WHY = 80
 
     val INSTRUCTIONS: String get() = """
-        You suggest phone automations ("routines") for OpenPhoneUse, an AI agent that operates the user's Android phone.
+        You suggest phone automations ("routines") for My Omni, an AI agent that operates the user's Android phone.
         From what is known about the user (below), suggest exactly $COUNT different, genuinely useful routines they do
         not already have. Each routine must have a fitting trigger and an "ask" action whose prompt tells the agent
         exactly what to do each time, split into short steps. Keep them simple and everyday. If little is known, suggest

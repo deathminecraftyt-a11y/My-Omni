@@ -1165,7 +1165,7 @@ class ToolExecutor(
      */
     private fun checkPoint(x: Int, y: Int, seen: CompressedScreen, now: CompressedScreen, harmless: Boolean) {
         if (lastRead?.tree?.ownAppInFront == true) {
-            throw StepFail("OpenPhoneUse's own screen is in front and is not operated; open the app you need")
+            throw StepFail("My Omni's own screen is in front and is not operated; open the app you need")
         }
         if (!sameView(seen, now) || !samePoint(x, y, seen, now, harmless)) throw StaleTarget(now)
         // A PIN or password typed key by key on the keyboard is still typing a secret.

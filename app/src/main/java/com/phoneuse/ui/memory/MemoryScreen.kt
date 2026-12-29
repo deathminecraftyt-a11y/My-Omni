@@ -288,7 +288,6 @@ fun MemoryScreen(
     Column(
         modifier
             .fillMaxSize()
-            .background(c.bg)
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)),
     ) {
         val title = tr("Memory", "기억")

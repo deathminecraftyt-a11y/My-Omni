@@ -134,7 +134,7 @@ class McpClient(
             put("protocolVersion", PROTOCOL_VERSION)
             putJsonObject("capabilities") {}
             putJsonObject("clientInfo") {
-                put("name", "PhoneUse")
+                put("name", "My Omni")
                 put("version", clientVersion)
             }
         }

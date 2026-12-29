@@ -142,8 +142,8 @@ private fun Modifier.flat(shape: Shape): Modifier =
     if (pu.dark) {
         border(1.dp, pu.line, shape)
     } else {
-        dropShadow(shape, Shadow(radius = 18.dp, color = Color(0xFF1D1834).copy(alpha = 0.10f), offset = DpOffset(0.dp, 4.dp)))
-            .dropShadow(shape, Shadow(radius = 3.dp, color = Color(0xFF19172A).copy(alpha = 0.06f), offset = DpOffset(0.dp, 1.dp)))
+        dropShadow(shape, Shadow(radius = 18.dp, color = Color(0xFF1D4ED8).copy(alpha = 0.10f), offset = DpOffset(0.dp, 4.dp)))
+            .dropShadow(shape, Shadow(radius = 3.dp, color = Color(0xFF0F2A5C).copy(alpha = 0.06f), offset = DpOffset(0.dp, 1.dp)))
     }
 
 @Composable

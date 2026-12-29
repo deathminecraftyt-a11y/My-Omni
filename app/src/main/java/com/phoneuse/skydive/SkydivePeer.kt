@@ -154,7 +154,7 @@ internal class SkydivePeer(
                 it.name.equals("rtx", true) || (it.name.equals("H264", true) && it.parameters["packetization-mode"] == "1")
             }
         if (codecs.none { it.name.equals("H264", true) } || video.setCodecPreferences(codecs).isError) {
-            throw SkydiveFailure("OpenPhoneUse needs an H.264 screen encoder. WebRTC found none on this phone.")
+            throw SkydiveFailure("My Omni needs an H.264 screen encoder. WebRTC found none on this phone.")
         }
         val dc =
             connection.createDataChannel(

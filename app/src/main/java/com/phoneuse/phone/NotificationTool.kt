@@ -36,7 +36,7 @@ sealed interface MessagingReply {
 
 /** The notification history and the listener's reach; Android's is [AndroidNotificationSource]. */
 interface NotificationSource {
-    /** True while the user has given OpenPhoneUse notification access (Settings › 알림 읽기). */
+    /** True while the user has given My Omni notification access (Settings › 알림 읽기). */
     fun accessEnabled(): Boolean
 
     /** Kept notifications of the last [hours], newest first. */
