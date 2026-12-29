@@ -47,12 +47,15 @@ object LiteMode {
 
     /** Short descriptions where the first sentence alone would mislead or say too little. */
     private val DESCRIPTION_OVERRIDES = mapOf(
-        "batch" to "Run safe steps in order; name unseen elements by args.target label; each step carries its risk.",
-        "type_text" to "Type into field index; submit=true presses Enter after. Never type a secret.",
-        "finish" to "End the task; summary is the user's reply, success=false when blocked.",
-        "get_screen" to "Read the current screen as a numbered element list (no screenshot).",
-        "screenshot" to "Capture a screenshot plus the element list; only when the list is not enough.",
+        "batch" to "Run safe steps in order; args.target names unseen elements; risk per step.",
+        "type_text" to "Type into field index; submit=true = Enter. Never type secrets.",
+        "finish" to "End task; summary is the reply, success=false if blocked.",
+        "get_screen" to "Read screen as numbered element list.",
+        "screenshot" to "Screenshot plus element list, only if list is not enough.",
     )
+
+    /** Properties lite mode does not offer: get_screen never captures, the screenshot tool does. */
+    private val DROPPED_PROPERTIES = mapOf("get_screen" to setOf("screenshot"))
 
     /** [specs] reduced to [TOOLS], in the order they were offered, each compacted. */
     fun compactTools(specs: List<ToolSpec>): List<ToolSpec> =
@@ -62,35 +65,39 @@ object LiteMode {
     fun compact(spec: ToolSpec): ToolSpec = ToolSpec(
         spec.name,
         DESCRIPTION_OVERRIDES[spec.name] ?: firstSentence(spec.description),
-        compactSchema(spec.parameters),
+        compactSchema(spec.parameters, DROPPED_PROPERTIES[spec.name].orEmpty()),
     )
 
-    /** The first sentence of [description], at most about 60 characters. */
+    /** The first sentence of [description], at most about 52 characters. */
     internal fun firstSentence(description: String): String {
         val flat = description.replace(Regex("\\s+"), " ").trim()
         val end = flat.indexOf(". ")
         val sentence = if (end >= 0) flat.substring(0, end + 1) else flat
-        if (sentence.length <= 60) return sentence
-        val cut = sentence.take(57).substringBeforeLast(' ', sentence.take(57))
+        if (sentence.length <= 52) return sentence
+        val cut = sentence.take(49).substringBeforeLast(' ', sentence.take(49))
         return cut.trimEnd(',', ';', ':') + "…"
     }
 
     /** Only the schema keys the model needs to call correctly; descriptions go, recursively. */
     private val KEPT_KEYS = setOf("type", "properties", "required", "enum", "items")
 
-    private fun compactSchema(element: JsonElement): JsonObject = when (element) {
+    private fun compactSchema(element: JsonElement, dropped: Set<String> = emptySet()): JsonObject = when (element) {
         is JsonObject -> JsonObject(
             element.entries
                 .filter { it.key in KEPT_KEYS }
                 // An empty required or properties list says nothing; dropping it saves real tokens.
                 .filterNot { (key, value) ->
                     (key == "required" && value is JsonArray && value.isEmpty()) ||
-                        (key == "properties" && value is JsonObject && value.isEmpty())
+                        (key == "properties" && value is JsonObject &&
+                            value.keys.all { it in dropped })
                 }
                 .associate { (key, value) ->
                     key to when {
                         key == "properties" && value is JsonObject ->
-                            JsonObject(value.mapValues { (_, prop) -> compactSchema(prop) })
+                            JsonObject(
+                                value.filterKeys { it !in dropped }
+                                    .mapValues { (_, prop) -> compactSchema(prop) },
+                            )
                         key == "items" -> compactSchema(value)
                         else -> value
                     }

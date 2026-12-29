@@ -27,8 +27,17 @@ class LiteModeTest {
 
     private val snap = ScreenSnapshot("com.app", 1080, 2400, listOf(button("A", 100), button("B", 200)))
 
-    private fun liteExecutor(dev: FakeDeviceController = FakeDeviceController(listOf(snap))) =
-        ToolExecutor(dev, FakeUserGate(), liteMode = true)
+    private fun liteExecutor(dev: FakeDeviceController = FakeDeviceController(listOf(snap))): ToolExecutor {
+        // The real controller probes capture permission without copying pixels; the fake's default would
+        // record a screenshot() call for the probe, which is not a capture the model ever sees.
+        val device = object : DeviceController by dev {
+            override suspend fun canCaptureScreen(): Boolean {
+                dev.calls += "canCaptureScreen()"
+                return dev.screenshotResult != null
+            }
+        }
+        return ToolExecutor(device, FakeUserGate(), liteMode = true)
+    }
 
     private fun call(name: String, args: String = "{}") = InputItem.FunctionCall("c1", name, declared(name, args))
 
@@ -147,7 +156,11 @@ class LiteModeTest {
         pacer.record(3_500)
         // The minute now holds 6,500: the next call waits for the oldest booking to leave the window.
         assertEquals(50_000L, pacer.waitMs(1_000))
+        // At 60 s the first booking has left, but the second (3,500 at 10 s) still holds the window:
+        // another 3,500 waits until it leaves at 70 s.
         now = 60_000
+        assertEquals(10_000L, pacer.waitMs(3_500))
+        now = 70_000
         assertEquals(0L, pacer.waitMs(3_500))
         // A call bigger than the whole ceiling goes once the window is empty, never waits forever.
         now = 200_000
