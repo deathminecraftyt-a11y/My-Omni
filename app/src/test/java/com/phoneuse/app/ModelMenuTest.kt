@@ -98,6 +98,19 @@ class ModelMenuTest {
         assertEquals("claude-opus-5-5", settings.modelFor(AuthMode.CLAUDE).first())
     }
 
+    @Test fun liteModeIsOffByDefaultAndNeverTurnsItselfOn() = runBlocking {
+        // An optional switch only: even a Groq server does not enable it; the user does, or nobody.
+        assertFalse(settings.liteMode.first())
+        settings.saveCompatibleServer("https://api.groq.com/openai/v1/", "gsk-test")
+        settings.setAuthMode(AuthMode.COMPATIBLE)
+        assertFalse(settings.liteMode.first())
+
+        settings.setLiteMode(true)
+        assertTrue(settings.liteMode.first())
+        settings.setLiteMode(false)
+        assertFalse(settings.liteMode.first())
+    }
+
     @Test fun theRemovedDetailOptionsAreDroppedAndTheRestStays() = runBlocking {
         prefs.edit {
             it[stringPreferencesKey("reasoning_effort")] = "HIGH"

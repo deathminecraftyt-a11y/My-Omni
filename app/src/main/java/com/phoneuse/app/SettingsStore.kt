@@ -93,6 +93,12 @@ class SettingsStore internal constructor(
     /** The model-hosted web search tool; on by default. */
     val webSearch: Flow<Boolean> = store.data.map { it[WEB_SEARCH] ?: true }
 
+    /**
+     * Lite mode for small free quotas (see LiteMode): an optional switch, off by default and never turned
+     * on by itself, whatever the provider. The full mode stays the normal behaviour.
+     */
+    val liteMode: Flow<Boolean> = store.data.map { it[LITE_MODE] ?: false }
+
     /** The API key of [mode] (Claude, Grok, Gemini or OpenAI); empty when none is saved. */
     fun providerKey(mode: AuthMode): Flow<String> {
         val name = ModelProviders.secretName(mode) ?: return flowOf("")
@@ -338,6 +344,10 @@ class SettingsStore internal constructor(
         store.edit { it[WEB_SEARCH] = v }
     }
 
+    suspend fun setLiteMode(v: Boolean) {
+        store.edit { it[LITE_MODE] = v }
+    }
+
     suspend fun setMemoryEnabled(v: Boolean) {
         store.edit { it[MEMORY_ON] = v }
     }
@@ -479,6 +489,7 @@ class SettingsStore internal constructor(
         private val BACKGROUND_KIND = stringPreferencesKey("background_kind")
         private val BACKGROUND_FILE = stringPreferencesKey("background_file")
         private val WEB_SEARCH = booleanPreferencesKey("web_search")
+        private val LITE_MODE = booleanPreferencesKey("lite_mode")
         private val MEMORY_ON = booleanPreferencesKey("memory_enabled")
         private val AUTO_REMEMBER = booleanPreferencesKey("auto_remember")
         private val CALL_NAME = stringPreferencesKey("call_name")

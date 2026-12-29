@@ -70,7 +70,9 @@ class SqliteChatRepository(private val helper: ChatDb, private val attachmentsDi
         ).use { c -> buildList { while (c.moveToNext()) add(c.getLong(0)) } }
     }
 
-    override suspend fun historyWindow(conversationId: Long, loadImage: (Attachment) -> InputItem.UserImage?): HistoryWindow =
+    override suspend fun historyWindow(
+        conversationId: Long, loadImage: (Attachment) -> InputItem.UserImage?, maxChars: Int,
+    ): HistoryWindow =
         withContext(Dispatchers.IO) {
             // Android fills a CursorWindow and counts even rows the builder never consumes.
             // Bound that first read, then seek further only for unusually short turns.
@@ -92,7 +94,7 @@ class SqliteChatRepository(private val helper: ChatDb, private val attachmentsDi
                         yieldAll(more.decoded())
                     }
                 }
-                try { HistoryBuilder.window(messages, loadImage = loadImage) } finally { tail?.close() }
+                try { HistoryBuilder.window(messages, maxChars, loadImage) } finally { tail?.close() }
             }
         }
 

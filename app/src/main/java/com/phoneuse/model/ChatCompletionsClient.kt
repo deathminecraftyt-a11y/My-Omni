@@ -251,7 +251,12 @@ class ChatCompletionsClient(
                 acc.firstByteNs = System.nanoTime()
                 if (!response.isSuccessful) {
                     val text = try { response.body?.string().orEmpty() } catch (e: IOException) { "" }
-                    throw ModelException(response.code, errorMessage(text))
+                    // A 429's Retry-After / retry-after-ms rides along, as on the Responses client, so the
+                    // retry waits what the provider asked (small free quotas say exactly how long).
+                    throw ModelException(
+                        response.code, errorMessage(text),
+                        retryAfterMs = OpenAiResponsesClient.retryAfterMs { response.header(it) },
+                    )
                 }
                 val source = response.body?.source() ?: throw ModelException(null, "stream ended early", failure = ModelFailure.STREAM_ENDED)
                 val parser = SseParser()
@@ -414,7 +419,10 @@ class ChatCompletionsClient(
                     val body = response.body?.string().orEmpty()
                     if (!response.isSuccessful) {
                         if (response.code == 401 || response.code == 403) throw ModelException(response.code, endpoint.unauthorizedMessage)
-                        throw ModelException(response.code, body.take(ERROR_BODY_LIMIT))
+                        throw ModelException(
+                            response.code, body.take(ERROR_BODY_LIMIT),
+                            retryAfterMs = OpenAiResponsesClient.retryAfterMs { response.header(it) },
+                        )
                     }
                     val data = Json.parseToJsonElement(body).jsonObject["data"] as? JsonArray ?: return emptyList()
                     return data.mapNotNull { (it as? JsonObject)?.get("id") as? JsonPrimitive }

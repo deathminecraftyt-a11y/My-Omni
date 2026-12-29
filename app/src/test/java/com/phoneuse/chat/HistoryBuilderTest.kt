@@ -2,6 +2,7 @@ package com.phoneuse.chat
 
 import com.phoneuse.model.InputItem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HistoryBuilderTest {
@@ -32,6 +33,32 @@ class HistoryBuilderTest {
             items,
         )
         assertEquals(4, HistoryBuilder.build(messages, maxChars = 40).size)
+    }
+
+    @Test fun liteBudgetKeepsOnlyRecentMessagesWithin2000Chars() {
+        val messages = (1..10).map { i ->
+            msg(if (i % 2 == 0) MessageRole.USER else MessageRole.ASSISTANT, "m$i " + "x".repeat(500))
+        }
+        val items = HistoryBuilder.build(messages, maxChars = 2_000)
+        val total = items.sumOf {
+            when (it) {
+                is InputItem.UserText -> it.text.length
+                is InputItem.AssistantText -> it.text.length
+                else -> 0
+            }
+        }
+        assertTrue("kept $total chars", total <= 2_000)
+        assertTrue(items.size < messages.size)
+        // The newest message is there; the oldest is not.
+        val texts = items.map {
+            when (it) {
+                is InputItem.UserText -> it.text
+                is InputItem.AssistantText -> it.text
+                else -> ""
+            }
+        }
+        assertTrue(texts.last().startsWith("m10"))
+        assertTrue(texts.none { it.startsWith("m1 ") })
     }
 
     @Test fun truncatesNewestMessageThatAloneExceedsBudget() {

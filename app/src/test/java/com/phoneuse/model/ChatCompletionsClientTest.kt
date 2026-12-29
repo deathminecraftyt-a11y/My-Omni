@@ -368,6 +368,31 @@ class ChatCompletionsClientTest {
         assertEquals("tap", client().next("i", listOf(InputItem.UserText("go")), listOf(tool)) {}.calls.single().name)
     }
 
+    @Test fun a429CarriesItsRetryAfter() = runBlocking {
+        // Small free quotas (Groq) answer 429 with how long to wait; the retry must hear it.
+        server.enqueue(
+            MockResponse().setResponseCode(429).setHeader("Retry-After", "7")
+                .setBody("""{"error":{"message":"Rate limit reached"}}"""),
+        )
+        try {
+            client().next("i", listOf(InputItem.UserText("go")), emptyList()) {}
+            fail("expected ModelException")
+        } catch (e: ModelException) {
+            assertEquals(429, e.status)
+            assertEquals(7_000L, e.retryAfterMs)
+        }
+        server.enqueue(
+            MockResponse().setResponseCode(429).setHeader("retry-after-ms", "2500")
+                .setBody("""{"error":{"message":"Rate limit reached"}}"""),
+        )
+        try {
+            client().next("i", listOf(InputItem.UserText("go")), emptyList()) {}
+            fail("expected ModelException")
+        } catch (e: ModelException) {
+            assertEquals(2_500L, e.retryAfterMs)
+        }
+    }
+
     @Test fun listsModelsWithoutThePrefix() {
         server.enqueue(MockResponse().setBody("""{"data":[{"id":"models/gemini-x"},{"id":"grok-y"}]}"""))
         assertEquals(listOf("gemini-x", "grok-y"), ChatCompletionsClient.listModels(endpoint(), "test-key", http))
