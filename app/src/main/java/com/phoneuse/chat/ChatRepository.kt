@@ -41,8 +41,11 @@ interface ChatRepository {
             topic.id.takeIf { last?.role == MessageRole.USER && last.createdAt < startedAt }
         }
 
-    suspend fun historyWindow(conversationId: Long, loadImage: (Attachment) -> InputItem.UserImage?): HistoryWindow =
-        HistoryBuilder.window(messages(conversationId).first().asReversed().asSequence(), loadImage = loadImage)
+    /** [maxChars] is the history character budget (lite mode passes a much smaller one). */
+    suspend fun historyWindow(
+        conversationId: Long, loadImage: (Attachment) -> InputItem.UserImage?, maxChars: Int = 24_000,
+    ): HistoryWindow =
+        HistoryBuilder.window(messages(conversationId).first().asReversed().asSequence(), maxChars, loadImage)
     suspend fun history(conversationId: Long, loadImage: (Attachment) -> InputItem.UserImage?): List<InputItem> =
         historyWindow(conversationId, loadImage).items
     suspend fun title(conversationId: Long): String? = conversations().first().firstOrNull { it.id == conversationId }?.title

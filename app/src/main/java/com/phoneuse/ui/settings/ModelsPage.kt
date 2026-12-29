@@ -93,6 +93,26 @@ internal fun ModelsPage(
                 SwitchRow(PuIcons.Globe, tr("Web search", "웹 검색"), tr("Looks things up on the web when needed and shows sources", "필요하면 웹에서 찾아보고 출처를 보여줘요"), webSearch, first = true, anchor = "model.web") { v -> scope.launch { settings.setWebSearch(v) } }
             }
         }
+        // Lite mode: an optional switch for small free quotas, off by default and never turned on by itself,
+        // even on Groq; the note below only informs. The full mode stays the normal behaviour.
+        if (account.mode == AuthMode.COMPATIBLE) {
+            val lite by settings.liteMode.collectAsState(false)
+            val baseUrl by settings.compatibleBaseUrl.collectAsState("")
+            val groq = "api.groq.com" in baseUrl
+            Section(tr("Quota", "할당량"))
+            Group {
+                SwitchRow(
+                    PuIcons.Bolt,
+                    tr("Mode léger (petits quotas)", "가벼운 모드 (작은 할당량)"),
+                    tr(
+                        (if (groq) "Recommandé pour Groq gratuit. " else "") +
+                            "Prompt court, moins d'outils, écran en texte d'abord : passe sous les petits quotas gratuits, mais moins capable (pas de fichiers, mémoire ni connecteurs). Éteint = mode complet normal.",
+                        "짧은 프롬프트, 적은 도구, 화면 텍스트 우선: 작은 무료 할당량에 맞지만 기능은 줄어요. 끄면 평소의 전체 모드예요.",
+                    ),
+                    lite, first = true, anchor = "model.lite",
+                ) { v -> scope.launch { settings.setLiteMode(v) } }
+            }
+        }
         // The same switch as the model menu's "Fast" pill: OpenAI's priority tier, the only fast mode there is.
         if (ModelProviders.supportsFast(account.mode)) {
             val fast by settings.fastMode.collectAsState(false)

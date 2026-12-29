@@ -129,6 +129,11 @@ class ToolExecutor(
     /** How this run's model takes screenshots and names points on them. */
     private val vision: VisionProfile = VisionProfile.UNSCALED,
     internal val visionOnly: Boolean = false,
+    /**
+     * Lite mode (see [LiteMode]): only its tools are offered or run, results carry the screen tree alone
+     * (only the screenshot tool captures), and the tree is cut to fewer elements.
+     */
+    private val liteMode: Boolean = false,
     /** Builds the run's tool modules; tests may add one (see [ToolRegistry] for adding a module for real). */
     registry: (ToolDeps) -> List<ToolModule> = ToolRegistry::modules,
 ) {
@@ -222,7 +227,9 @@ class ToolExecutor(
     private val userText: Set<String> = modules.flatMapTo(HashSet()) { it.userText }
 
     /** Every module's offered tools, in registry order (the model prompt; see ToolSpecsPinTest). */
-    val specs: List<ToolSpec> = modules.flatMap { m -> m.offered.let { offered -> m.specs.filter { it.name in offered } } }
+    val specs: List<ToolSpec> = modules
+        .flatMap { m -> m.offered.let { offered -> m.specs.filter { it.name in offered } } }
+        .let { if (liteMode) LiteMode.compactTools(it) else it }
 
     /** [DeviceController.interruptions] when the screen was last read; a newer count makes indices stale. */
     private var seenInterruptions: Int? = null
@@ -249,8 +256,8 @@ class ToolExecutor(
     /** Apps checked this run (see [checkedScreen]): true for a confirmed block, false for a previous success. */
     private val protectedApps = HashMap<String, Boolean>()
 
-    private class ScreenRead(val tree: ScreenSnapshot, val session: Int?) {
-        val screen = TreeCompressor.compress(tree)
+    private inner class ScreenRead(val tree: ScreenSnapshot, val session: Int?) {
+        val screen = TreeCompressor.compress(tree, if (liteMode) LiteMode.TREE_MAX_ELEMENTS else 300)
         var captureSucceeded = false
     }
 
@@ -469,6 +476,13 @@ class ToolExecutor(
         targetCheck: ((CompressedScreen) -> Int?)?,
     ): ToolResult =
         try {
+            // Lite mode runs only its own tools, whatever the model asks for; the refusal says so plainly.
+            if (liteMode && call.name !in LiteMode.TOOLS) {
+                return error(
+                    "${call.name} is not available in lite mode (small quotas): no files, memory, calendar, " +
+                        "photos or connectors here. Use the lite tools, or finish saying this needs the full mode.",
+                )
+            }
             if (current != null && call.name in SCREEN_TOOLS && interruptedSinceRead()) return interrupted(onFact)
             var args = parseArgs(call.argumentsJson)
             if (visionOnly && (call.name !in VisionInput.tools || "index" in args || "target" in args || !screenshots)) {
@@ -1375,9 +1389,12 @@ class ToolExecutor(
             }
             var stepArgs = obj["args"] as? JsonObject ?: JsonObject(emptyMap())
             // The helper only sees the text tree. It cannot use the visual transform tools indirectly via batch.
-            if (tool !in BATCH_TOOLS || (helperCall && tool in TWO_FINGER_TOOLS)) {
+            // A lite batch is narrower still: screen actions only, no two-finger gestures.
+            if (tool !in BATCH_TOOLS || (helperCall && tool in TWO_FINGER_TOOLS) ||
+                (liteMode && tool !in LiteMode.BATCH_TOOLS)
+            ) {
                 stop = ActionFact.Failed
-                lines += "$n. $tool: ERROR: not allowed in batch"
+                lines += "$n. $tool: ERROR: not allowed in batch" + if (liteMode) " in lite mode" else ""
                 break
             }
             try {
@@ -1742,7 +1759,9 @@ class ToolExecutor(
             // A stable prediction is consumed by the local verifier. Still test capture protection,
             // but avoid taking an image no model will see.
             val verified = stablePlanScreen === screen && expectedScreen != null
-            val capture = if (!screenshots || verified || probeOnly) Capture.PROBE else Capture.IMAGE
+            // Lite mode: action results, get_screen and the first observation carry the tree alone;
+            // only the screenshot tool itself captures an image.
+            val capture = if (!screenshots || verified || probeOnly || liteMode) Capture.PROBE else Capture.IMAGE
             val (visible, image) = checkedScreen(screen, capture)
             if (visionOnly) ToolResult(prefix + VisionInput.dimensions(visible), visible, image?.jpeg, null, fact = ActionFact.Read)
             else shown(prefix, visible, image)

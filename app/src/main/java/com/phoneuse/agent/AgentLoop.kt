@@ -23,6 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -168,6 +169,12 @@ class AgentLoop(
     enablePlans: Boolean = false,
     private val lookupModel: ModelClient? = null,
     private val prefetchLaunch: Boolean = true,
+    /** Steps kept whole by a trim; lite mode keeps fewer (see [LiteMode]). */
+    private val keepSteps: Int = KEEP_STEPS,
+    /** How much of an older tool result a trim keeps; lite mode keeps a shorter head. */
+    private val trimHeadChars: Int = TRIM_HEAD_CHARS,
+    /** Lite mode (see [LiteMode]): calls are paced under a per-minute estimated-token ceiling. */
+    private val liteMode: Boolean = false,
 ) {
     private val helper = helperModel?.let { Helper(it, executor) }
 
@@ -325,8 +332,8 @@ class AgentLoop(
                 }
                 when {
                     item is InputItem.Reasoning -> changed = true
-                    item is InputItem.FunctionOutput && item.output.length > TRIM_HEAD_CHARS + TRIMMED.length -> {
-                        out += item.copy(output = head(item.output, TRIM_HEAD_CHARS) + TRIMMED)
+                    item is InputItem.FunctionOutput && item.output.length > trimHeadChars + TRIMMED.length -> {
+                        out += item.copy(output = head(item.output, trimHeadChars) + TRIMMED)
                         changed = true
                     }
                     else -> out += item
@@ -344,12 +351,35 @@ class AgentLoop(
         /** When the input passed the budget: compacts it to well below, keeping as many recent steps as that allows. */
         fun trimToBudget() {
             if (inputSize(input) <= inputBudgetChars) return
-            var keep = KEEP_STEPS
+            var keep = keepSteps
             while (keep >= MIN_KEEP_STEPS) {
                 compact(keep)
                 if (inputSize(input) <= inputBudgetChars * TRIM_TARGET) return
                 keep /= 2
             }
+        }
+
+        // Lite pacing: estimated input tokens per sliding minute, so a small free quota is not blown by
+        // two quick steps. The wait is shown as a step line, never silent.
+        val pacer = if (liteMode) LitePacer() else null
+        val toolsChars = if (liteMode) LiteMode.serializedChars(tools) else 0
+        suspend fun pace() {
+            val p = pacer ?: return
+            val images = input.sumOf {
+                when (it) {
+                    is InputItem.UserImage -> 1
+                    is InputItem.UserText -> it.images.size
+                    else -> 0
+                }
+            }
+            val estimate = LiteMode.estimateTokens(runInstructions.length + toolsChars + textSize(input), images)
+            val wait = p.waitMs(estimate)
+            if (wait > 0) {
+                val seconds = (wait + 999) / 1000
+                emit(AgentEvent.Log("Mode léger : attente de ${seconds}s pour le quota gratuit…"))
+                delay(wait)
+            }
+            p.record(estimate)
         }
 
         val lookup = lookupModel?.takeIf {
@@ -372,6 +402,7 @@ class AgentLoop(
             step++
             emit(AgentEvent.Thinking)
             trimToBudget()
+            pace()
 
             plans?.clearLaunch()
             val started = System.nanoTime()
@@ -966,7 +997,7 @@ class AgentLoop(
         return at("x")?.let { x -> at("y")?.let { y -> x to y } }
     }
 
-    private companion object {
+    internal companion object {
         val POINT_TAPS = setOf("tap", "long_press")
 
         private val LINK_IN_LABEL = Regex("""(?i)(?:^[a-z][a-z\d+.-]*:\S*$|\b[a-z][a-z\d+.-]*://|\bandroid\.settings\.)""")

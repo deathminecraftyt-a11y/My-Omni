@@ -10,6 +10,7 @@ import android.util.Log
 import android.widget.Toast
 import com.phoneuse.agent.AgentEvent
 import com.phoneuse.agent.AgentLoop
+import com.phoneuse.agent.LiteMode
 import com.phoneuse.agent.ToolExecutor
 import com.phoneuse.agent.AgentPrompt
 import com.phoneuse.agent.RoutineAccess
@@ -406,15 +407,21 @@ class AgentRunner(
             val message = withContext(Dispatchers.IO) {
                 HistoryBuilder.userItem(text, attachments, withContent = true, loadImage = budget.load(attachmentStore::loadImage))
             }
+            // Lite mode is read once, here: the user's optional switch, only on a compatible server, never
+            // turned on by itself. It shortens the history (no old images) and everything below.
+            val lite = settings.liteMode.first() && settings.authMode.first() == AuthMode.COMPATIBLE
             // A routine run starts only from its saved prompt; earlier runs stay in the chat for display.
             val loadedHistory = if (conversationId == null || !source.usesHistory()) {
                 HistoryWindow()
+            } else if (lite) {
+                chats.historyWindow(firstId, { null }, LiteMode.HISTORY_CHARS)
             } else {
                 chats.historyWindow(firstId, budget.load(attachmentStore::loadImage))
             }
             // A conversation deleted meanwhile (retention, another screen): the run moves to a new one.
             val id = storeUserMessage(firstId, text, attachments, source.messageIsThirdParty(routine, suggested, attachments))
             val history = ConversationStart.historyFor(firstId, id, loadedHistory.items)
+                .let { if (lite) LiteMode.truncateHistory(it) else it }
             val earlier = ConversationStart.searchBoundary(firstId, id, loadedHistory.lastOmittedId, source, directChat, suggested)
             val search = if (earlier == null) conversationSearch else conversationSearch.includingEarlier(id, earlier)
             st.conversation = id
@@ -433,7 +440,12 @@ class AgentRunner(
             }
             // Memory for this message: the prompt's "기억" block, and the chips of the ones that match it.
             val memoryOn = settings.memoryEnabled.first()
-            val policy = RunMemoryPolicy.of(memoryOn, settings.autoRemember.first(), source)
+            // Lite mode injects no memory and keeps no app tips, whatever the switches say.
+            val policy = if (lite) {
+                RunMemoryPolicy.of(memoryOn = false, autoRemember = false, source)
+            } else {
+                RunMemoryPolicy.of(memoryOn, settings.autoRemember.first(), source)
+            }
             st.tipsOn = policy.appTips
             val chosen = if (policy.inject) {
                 try {
@@ -448,7 +460,7 @@ class AgentRunner(
             }
             st.usedMemories = chosen.filter { it.score > 0 }.map { MemoryRef(it.memory.id, it.memory.text) }
             val personalization = settings.personalization.first()
-            val webSearch = ModelProviders.supportsWebSearch(backend.mode) && settings.webSearch.first()
+            val webSearch = !lite && ModelProviders.supportsWebSearch(backend.mode) && settings.webSearch.first()
             val memoryNote = AgentPrompt.memoryNote(chosen, policy.inject)
             val title = chats.title(id)
             st.runTitle = title
@@ -458,7 +470,8 @@ class AgentRunner(
                 guarded("saving a user update") { chats.addMessage(id, MessageRole.USER, change) }
             }
             // Tools of connected services; a connector that fails is skipped, never the whole run.
-            val connectorTools = try {
+            // Lite mode offers none of them.
+            val connectorTools = if (lite) null else try {
                 connectors?.forRun()
             } catch (e: CancellationException) {
                 throw e
@@ -470,7 +483,7 @@ class AgentRunner(
                 // Routines run on the chosen model too: a scheduled run has nobody to rescue it from a weaker one.
                 backend.selection.main,
                 settings.fastMode.first(),
-                SettingsStore.REASONING_EFFORT,
+                if (lite) "low" else SettingsStore.REASONING_EFFORT,
                 webSearch = webSearch,
                 promptCacheKey = "phoneuse-conversation-$id",
                 verbosity = personalization.length.verbosity,
@@ -483,15 +496,19 @@ class AgentRunner(
             // The model always gets the whole screen: screenshots as well as its text and structure.
             val images = true
             val vision = ModelProviders.vision(backend.mode, options.model)
-            val instructions = AgentPrompt.build(
-                personalization, policy.inject, policy.offerRemember, webSearch,
-                AgentPrompt.instructions(vision.format, images),
-            )
+            val instructions = if (lite) {
+                AgentPrompt.lite(personalization)
+            } else {
+                AgentPrompt.build(
+                    personalization, policy.inject, policy.offerRemember, webSearch,
+                    AgentPrompt.instructions(vision.format, images),
+                )
+            }
             val model = backend.client(options.copy(useSocket = true), http)
             // The fast helper (delegate): the provider's light model at low effort, unless the run already uses it
             // (a provider without a light model has no helper).
             val light = backend.lightModel
-            val helperModel = if (light != null && options.model != light) {
+            val helperModel = if (!lite && light != null && options.model != light) {
                 backend.client(
                     options.copy(
                         model = light, effort = "low", webSearch = false,
@@ -515,7 +532,7 @@ class AgentRunner(
                     true
                 },
             )
-            val plansOn = backend is ModelBackend.OpenAi && options.fast && source == Source.APP && !suggested
+            val plansOn = !lite && backend is ModelBackend.OpenAi && options.fast && source == Source.APP && !suggested
             if (plansOn) (model as? com.phoneuse.model.OpenAiResponsesClient)?.standby = socketStandby
             val loop = AgentLoop(
                 model,
@@ -551,6 +568,7 @@ class AgentRunner(
                     fixedSend = routine?.fixedSend,
                     appContext = context,
                     vision = vision,
+                    liteMode = lite,
                 ).also {
                     // A suggestion's prompt came from screen text, so the run is third-party from its first step;
                     // so is a run with MCP tools, whose descriptions the server wrote (and may change any time).
@@ -561,17 +579,22 @@ class AgentRunner(
                 instructions = instructions,
                 onTimings = { Log.i(TAG, "timing ${it.format()}") },
                 helperModel = helperModel,
-                appTips = if (policy.appTips) {
+                appTips = if (!lite && policy.appTips) {
                     { pkg -> AppTips.note(pkg, tips.top(pkg, text, TIPS_PER_APP)) }
                 } else {
                     null
                 },
-                routes = routes.takeIf { policy.appTips },
+                routes = if (lite) null else routes.takeIf { policy.appTips },
                 enablePlans = plansOn,
-                lookupModel = if (plansOn && options.effort != "high" && !historyTainted && history.isEmpty() &&
+                lookupModel = if (!lite && plansOn && options.effort != "high" && !historyTainted && history.isEmpty() &&
                     attachments.isEmpty() && !hasMcpTools(connectorTools)) backend.client(
                     options.copy(effort = "low", useSocket = true, webSearch = false, verbosity = null), http,
                 ).also { (it as? com.phoneuse.model.OpenAiResponsesClient)?.standby = socketStandby } else null,
+                describePreviousStep = !lite,
+                inputBudgetChars = if (lite) LiteMode.INPUT_BUDGET_CHARS else AgentLoop.INPUT_BUDGET_CHARS,
+                keepSteps = if (lite) LiteMode.KEEP_STEPS else AgentLoop.KEEP_STEPS,
+                trimHeadChars = if (lite) LiteMode.TRIM_HEAD_CHARS else AgentLoop.TRIM_HEAD_CHARS,
+                liteMode = lite,
             )
             steering = updates
             loop.run(history, message.text, observeFirst = source == Source.ASSIST, images = message.images, attached = attachments.isNotEmpty(), note = memoryNote).collect { event ->
