@@ -4,6 +4,10 @@ All notable changes to OpenPhoneUse are listed here, newest first. The format fo
 
 ## [Unreleased]
 
+### Added
+
+- A local HTTPS MCP server can receive append_run reports without confirmation when explicitly enabled.
+
 ### Fixed
 
 - Alarm cards now explain why a direct request can still need confirmation, including when the assistant checked the screen on launch. (#126)
