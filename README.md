@@ -14,6 +14,7 @@
 <p align="center">
   <b>My Omni is a personal Android app, based on <a href="https://github.com/joungminsung/OpenPhoneUse">OpenPhoneUse</a>, that lets an AI agent use your phone for you.</b><br>
   My Omni is a personal adaptation of the open-source OpenPhoneUse project, kept under its MIT license (see <a href="LICENSE">LICENSE</a>). The downloads, website, screenshots, versions and benchmark results below are upstream OpenPhoneUse's, not My Omni releases.<br>
+  Personalization is minimal: Quantum style, the My Omni name, and a photo/video background. Everything else is kept as upstream.<br>
   Say what you want in plain words. It reads the screen, taps, types and moves between your apps until it is done.<br>
   It is an Android AI agent, also called a phone use or mobile use agent. No PC, root or ADB.
 </p>
